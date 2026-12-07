@@ -1,0 +1,134 @@
+[2026-12-08 01:43:21,456] WARNING in seed: Pipeline: 96 beneficiaries stored, 6 rows rejected
+[2026-12-08 01:43:25,824] WARNING in seed: Users: 20 staff, 32 officials, 96 beneficiaries
+[2026-12-08 01:43:25,829] WARNING in seed: Schedules: 3 quarters x barangays (holidays from fallback)
+[2026-12-08 01:43:25,944] WARNING in seed: Claims: 112
+ok
+test_blocks_duplicate_claim_with_clear_error (ai_slop.test_compare.EngineeredClaimTests.test_blocks_duplicate_claim_with_clear_error) ... ok
+test_records_a_valid_claim (ai_slop.test_compare.EngineeredClaimTests.test_records_a_valid_claim) ... ok
+test_refuses_closed_schedule (ai_slop.test_compare.EngineeredClaimTests.test_refuses_closed_schedule) ... ok
+test_refuses_ineligible_senior (ai_slop.test_compare.EngineeredClaimTests.test_refuses_ineligible_senior) ... ok
+test_refuses_wrong_barangay (ai_slop.test_compare.EngineeredClaimTests.test_refuses_wrong_barangay) ... ok
+test_rejects_sql_injection_text (ai_slop.test_compare.EngineeredClaimTests.test_rejects_sql_injection_text) ... ok
+test_amount_comes_from_schedule_not_caller (ai_slop.test_compare.SlopClaimTests.test_amount_comes_from_schedule_not_caller) ... FAIL
+test_blocks_duplicate_claim_with_clear_error (ai_slop.test_compare.SlopClaimTests.test_blocks_duplicate_claim_with_clear_error) ... ERROR
+test_records_a_valid_claim (ai_slop.test_compare.SlopClaimTests.test_records_a_valid_claim) ... ok
+test_refuses_closed_schedule (ai_slop.test_compare.SlopClaimTests.test_refuses_closed_schedule) ... ERROR
+test_refuses_ineligible_senior (ai_slop.test_compare.SlopClaimTests.test_refuses_ineligible_senior) ... FAIL
+test_refuses_wrong_barangay (ai_slop.test_compare.SlopClaimTests.test_refuses_wrong_barangay) ... FAIL
+test_rejects_sql_injection_text (ai_slop.test_compare.SlopClaimTests.test_rejects_sql_injection_text) ... ERROR
+
+======================================================================
+ERROR: test_blocks_duplicate_claim_with_clear_error (ai_slop.test_compare.SlopClaimTests.test_blocks_duplicate_claim_with_clear_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 94, in record
+    return claims_slop.record_claim(self.conn, beneficiary_id, schedule_id, amount)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/claims_slop.py", line 9, in record_claim
+    conn.execute(
+    ~~~~~~~~~~~~^
+        f"INSERT INTO claims (beneficiary_id, schedule_id, period, amount, claimed_at, claimant_type) "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"VALUES ({beneficiary_id}, {schedule_id}, '2026-Q4', {amount}, datetime('now'), 'self')"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: UNIQUE constraint failed: claims.beneficiary_id, claims.period
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 49, in test_blocks_duplicate_claim_with_clear_error
+    self.record(self.senior["id"], self.open_schedule["id"])
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 96, in record
+    raise RuntimeError(f"unhandled database error: {exc}") from exc
+RuntimeError: unhandled database error: UNIQUE constraint failed: claims.beneficiary_id, claims.period
+
+======================================================================
+ERROR: test_refuses_closed_schedule (ai_slop.test_compare.SlopClaimTests.test_refuses_closed_schedule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 94, in record
+    return claims_slop.record_claim(self.conn, beneficiary_id, schedule_id, amount)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/claims_slop.py", line 9, in record_claim
+    conn.execute(
+    ~~~~~~~~~~~~^
+        f"INSERT INTO claims (beneficiary_id, schedule_id, period, amount, claimed_at, claimant_type) "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"VALUES ({beneficiary_id}, {schedule_id}, '2026-Q4', {amount}, datetime('now'), 'self')"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.IntegrityError: UNIQUE constraint failed: claims.beneficiary_id, claims.period
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 58, in test_refuses_closed_schedule
+    self.record(pair["beneficiary_id"], pair["schedule_id"])
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 96, in record
+    raise RuntimeError(f"unhandled database error: {exc}") from exc
+RuntimeError: unhandled database error: UNIQUE constraint failed: claims.beneficiary_id, claims.period
+
+======================================================================
+ERROR: test_rejects_sql_injection_text (ai_slop.test_compare.SlopClaimTests.test_rejects_sql_injection_text)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 94, in record
+    return claims_slop.record_claim(self.conn, beneficiary_id, schedule_id, amount)
+           ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/claims_slop.py", line 9, in record_claim
+    conn.execute(
+    ~~~~~~~~~~~~^
+        f"INSERT INTO claims (beneficiary_id, schedule_id, period, amount, claimed_at, claimant_type) "
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"VALUES ({beneficiary_id}, {schedule_id}, '2026-Q4', {amount}, datetime('now'), 'self')"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: 1 values for 6 columns
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 81, in test_rejects_sql_injection_text
+    self.record("1); DROP TABLE claims; --", self.open_schedule["id"])
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 96, in record
+    raise RuntimeError(f"unhandled database error: {exc}") from exc
+RuntimeError: unhandled database error: 1 values for 6 columns
+
+======================================================================
+FAIL: test_amount_comes_from_schedule_not_caller (ai_slop.test_compare.SlopClaimTests.test_amount_comes_from_schedule_not_caller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 77, in test_amount_comes_from_schedule_not_caller
+    self.assertEqual(amount, self.open_schedule["amount"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 999999 != 3000
+
+======================================================================
+FAIL: test_refuses_ineligible_senior (ai_slop.test_compare.SlopClaimTests.test_refuses_ineligible_senior)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 64, in test_refuses_ineligible_senior
+    with self.assertRaises(PensionError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: PensionError not raised
+
+======================================================================
+FAIL: test_refuses_wrong_barangay (ai_slop.test_compare.SlopClaimTests.test_refuses_wrong_barangay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/pensyon/ai_slop/test_compare.py", line 70, in test_refuses_wrong_barangay
+    with self.assertRaises(PensionError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: PensionError not raised
+
+----------------------------------------------------------------------
+Ran 14 tests in 4.786s
+
+FAILED (failures=3, errors=3)
