@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: pensyon
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PSGC_MUNICIPALITY_CODE
+        value: "015522000"
+      - key: MUNICIPALITY_NAME
+        value: Lingayen, Pangasinan
+      - key: MONTHLY_PENSION
+        value: "1000"
+      - key: INDIGENCY_INCOME_LIMIT
+        value: "3000"
+      - key: AUTO_SEED
+        value: "1"

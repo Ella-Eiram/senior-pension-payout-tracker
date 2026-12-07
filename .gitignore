@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+instance/
+data/cache/
+data/processed/*
+!data/processed/.gitkeep
+logs/
+.coverage
