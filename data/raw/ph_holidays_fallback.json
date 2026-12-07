@@ -1,0 +1,117 @@
+{
+  "note": "Fixed-date PH holidays used only when Nager.Date cannot be reached. Movable holidays (Holy Week, Eid) are not included.",
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name": "New Year's Day"
+    },
+    {
+      "date": "2026-02-25",
+      "name": "EDSA People Power Revolution Anniversary"
+    },
+    {
+      "date": "2026-04-09",
+      "name": "Day of Valor"
+    },
+    {
+      "date": "2026-05-01",
+      "name": "Labor Day"
+    },
+    {
+      "date": "2026-06-12",
+      "name": "Independence Day"
+    },
+    {
+      "date": "2026-08-21",
+      "name": "Ninoy Aquino Day"
+    },
+    {
+      "date": "2026-08-31",
+      "name": "National Heroes Day"
+    },
+    {
+      "date": "2026-11-01",
+      "name": "All Saints' Day"
+    },
+    {
+      "date": "2026-11-30",
+      "name": "Bonifacio Day"
+    },
+    {
+      "date": "2026-12-08",
+      "name": "Feast of the Immaculate Conception"
+    },
+    {
+      "date": "2026-12-24",
+      "name": "Christmas Eve"
+    },
+    {
+      "date": "2026-12-25",
+      "name": "Christmas Day"
+    },
+    {
+      "date": "2026-12-30",
+      "name": "Rizal Day"
+    },
+    {
+      "date": "2026-12-31",
+      "name": "Last Day of the Year"
+    },
+    {
+      "date": "2027-01-01",
+      "name": "New Year's Day"
+    },
+    {
+      "date": "2027-02-25",
+      "name": "EDSA People Power Revolution Anniversary"
+    },
+    {
+      "date": "2027-04-09",
+      "name": "Day of Valor"
+    },
+    {
+      "date": "2027-05-01",
+      "name": "Labor Day"
+    },
+    {
+      "date": "2027-06-12",
+      "name": "Independence Day"
+    },
+    {
+      "date": "2027-08-21",
+      "name": "Ninoy Aquino Day"
+    },
+    {
+      "date": "2027-08-30",
+      "name": "National Heroes Day"
+    },
+    {
+      "date": "2027-11-01",
+      "name": "All Saints' Day"
+    },
+    {
+      "date": "2027-11-30",
+      "name": "Bonifacio Day"
+    },
+    {
+      "date": "2027-12-08",
+      "name": "Feast of the Immaculate Conception"
+    },
+    {
+      "date": "2027-12-24",
+      "name": "Christmas Eve"
+    },
+    {
+      "date": "2027-12-25",
+      "name": "Christmas Day"
+    },
+    {
+      "date": "2027-12-30",
+      "name": "Rizal Day"
+    },
+    {
+      "date": "2027-12-31",
+      "name": "Last Day of the Year"
+    }
+  ]
+}

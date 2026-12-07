@@ -1,0 +1,135 @@
+{
+  "municipality_code": "015522000",
+  "municipality": "Lingayen",
+  "source": "PSGC (PSA) via psgc.gitlab.io, saved 2026-12-08",
+  "barangays": [
+    {
+      "code": "015522001",
+      "name": "Aliwekwek"
+    },
+    {
+      "code": "015522002",
+      "name": "Baay"
+    },
+    {
+      "code": "015522003",
+      "name": "Balangobong"
+    },
+    {
+      "code": "015522004",
+      "name": "Balococ"
+    },
+    {
+      "code": "015522006",
+      "name": "Bantayan"
+    },
+    {
+      "code": "015522007",
+      "name": "Basing"
+    },
+    {
+      "code": "015522008",
+      "name": "Capandanan"
+    },
+    {
+      "code": "015522009",
+      "name": "Domalandan Center"
+    },
+    {
+      "code": "015522010",
+      "name": "Domalandan East"
+    },
+    {
+      "code": "015522011",
+      "name": "Domalandan West"
+    },
+    {
+      "code": "015522013",
+      "name": "Dorongan"
+    },
+    {
+      "code": "015522014",
+      "name": "Dulag"
+    },
+    {
+      "code": "015522015",
+      "name": "Estanza"
+    },
+    {
+      "code": "015522016",
+      "name": "Lasip"
+    },
+    {
+      "code": "015522017",
+      "name": "Libsong East"
+    },
+    {
+      "code": "015522018",
+      "name": "Libsong West"
+    },
+    {
+      "code": "015522019",
+      "name": "Malawa"
+    },
+    {
+      "code": "015522020",
+      "name": "Malimpuec"
+    },
+    {
+      "code": "015522021",
+      "name": "Maniboc"
+    },
+    {
+      "code": "015522022",
+      "name": "Matalava"
+    },
+    {
+      "code": "015522023",
+      "name": "Naguelguel"
+    },
+    {
+      "code": "015522025",
+      "name": "Namolan"
+    },
+    {
+      "code": "015522026",
+      "name": "Pangapisan North"
+    },
+    {
+      "code": "015522027",
+      "name": "Pangapisan Sur"
+    },
+    {
+      "code": "015522028",
+      "name": "Poblacion"
+    },
+    {
+      "code": "015522029",
+      "name": "Quibaol"
+    },
+    {
+      "code": "015522030",
+      "name": "Rosario"
+    },
+    {
+      "code": "015522031",
+      "name": "Sabangan"
+    },
+    {
+      "code": "015522032",
+      "name": "Talogtog"
+    },
+    {
+      "code": "015522033",
+      "name": "Tonton"
+    },
+    {
+      "code": "015522034",
+      "name": "Tumbar"
+    },
+    {
+      "code": "015522035",
+      "name": "Wawa"
+    }
+  ]
+}
