@@ -344,12 +344,10 @@ Proof: `python -m unittest ai_slop.test_compare -v` runs the same seven claim te
 
 Every member reviewed, ran and tested the code and can explain it in their own words.
 
-## 17. Contributors
-
 | Name | GitHub | Role |
 |------|--------|------|
-| Rhuella Marie C. Untalan (leader) | [@Ella-Eiram](https://github.com/Ella-Eiram) | (fill in) |
-| John Louie C. Caasi | (fill in) | (fill in) |
-| Daniel Eidderf P. Manaois | (fill in) | (fill in) |
+| Rhuella Marie C. Untalan (leader) | [@Ella-Eiram](https://github.com/Ella-Eiram) | Project lead; data pipeline and CSV import, eligibility rules, PSGC API integration, architecture page, deployment |
+| John Louie C. Caasi | [@johnlouiecaasi-arch](https://github.com/johnlouiecaasi-arch) | Claims and payout schedules, duplicate-claim blocking, REST API, Nager.Date holidays API, reports |
+| Daniel Eidderf P. Manaois | [@danieleidderfm-cpu](https://github.com/danieleidderfm-cpu) | Domain models and user accounts, login and roles, HTML pages and UI design, AI slop vs. engineered comparison |
 
 Course project for ELEC4 (Python), Pangasinan State University. Sample data is fictional. Chart.js (MIT) and Mermaid (MIT) are included in `static/vendor/` with their licenses.
