@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pensyon · System Architecture</title>
+<style>
+:root {
+  --bg:#f6f4ee; --surface:#fff; --surface-2:#efece3; --ink:#1c2420; --ink-2:#4a5550; --line:#d9d4c7;
+  --brand:#0f5c4d; --live:#1d6b3a; --live-bg:#e0f0e4; --inactive:#5a5f63; --inactive-bg:#e6e7e8;
+  --sim:#1f5aa6; --sim-bg:#dfe9f7; --plan:#8a5300; --plan-bg:#fbecd2; --arrow:#7b847f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#111513; --surface:#192019; --surface-2:#20281f; --ink:#e8ede9; --ink-2:#a9b5ae; --line:#313b35;
+    --brand:#5fc2a6; --live:#7fd39b; --live-bg:#173523; --inactive:#b5bcb8; --inactive-bg:#2a312d;
+    --sim:#9cc2ff; --sim-bg:#1a2a44; --plan:#f0c070; --plan-bg:#3a2b12; --arrow:#7d8a83; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15.5px/1.55 var(--sans); }
+main { max-width:1100px; margin:auto; padding:2rem clamp(1rem,3vw,2rem) 4rem; }
+h1,h2 { font-family:var(--serif); line-height:1.2; }
+h1 { font-size:clamp(1.7rem,1.2rem + 2vw,2.4rem); margin:.2rem 0 .5rem; }
+h2 { font-size:1.35rem; margin:2.5rem 0 .8rem; }
+h3 { font-size:1rem; margin:0 0 .4rem; }
+p { margin:0 0 .8rem; }
+a { color:var(--brand); }
+.eyebrow { text-transform:uppercase; letter-spacing:.08em; font-size:.78rem; color:var(--ink-2); }
+.lead { max-width:70ch; color:var(--ink-2); }
+.legend { display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; margin-top:1rem; padding:.8rem 1rem; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+.pill { display:inline-flex; align-items:center; gap:.35rem; font-size:.76rem; font-weight:650; padding:.1rem .55rem; border-radius:99px; white-space:nowrap; }
+.pill::before { content:""; width:.5rem; height:.5rem; border-radius:50%; background:currentColor; }
+.live { color:var(--live); background:var(--live-bg); }
+.inactive { color:var(--inactive); background:var(--inactive-bg); }
+.sim { color:var(--sim); background:var(--sim-bg); }
+.plan { color:var(--plan); background:var(--plan-bg); }
+.layer { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; }
+.layer-head { display:flex; justify-content:space-between; gap:1rem; align-items:baseline; flex-wrap:wrap; margin-bottom:.7rem; }
+.layer-head h3 { font-family:var(--serif); font-size:1.1rem; margin:0; }
+.layer-head span { font-size:.82rem; color:var(--ink-2); }
+.boxes { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.6rem; }
+.box { border:1px solid var(--line); border-radius:9px; padding:.6rem .75rem; background:var(--surface-2); }
+.box strong { display:block; font-size:.95rem; }
+.box small { color:var(--ink-2); display:block; margin:.15rem 0 .35rem; font-size:.82rem; }
+.connector { display:flex; align-items:center; justify-content:center; gap:.6rem; color:var(--arrow); font-size:.8rem; padding:.35rem 0; }
+.connector::before, .connector::after { content:""; height:18px; width:2px; background:var(--arrow); }
+.connector span { border:1px dashed var(--arrow); border-radius:99px; padding:.05rem .6rem; color:var(--ink-2); background:var(--bg); }
+.steps { display:flex; flex-wrap:wrap; gap:.5rem; align-items:stretch; }
+.step { flex:1 1 150px; background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:.6rem .75rem; position:relative; }
+.step small { color:var(--ink-2); display:block; font-size:.8rem; }
+.flows { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; }
+.flow { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; }
+.flow ol { margin:0; padding-left:1.2rem; }
+.flow li { margin:.35rem 0; }
+code { font-family:ui-monospace,Consolas,monospace; font-size:.88em; background:var(--surface-2); padding:.05rem .3rem; border-radius:4px; }
+.mermaid-box { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:1rem; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--ink-2); font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; }
+.wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; }
+footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">ELEC4 Python Case Study CS-28 · Group 6</p>
+  <h1>Pensyon: System Architecture</h1>
+  <p class="lead">Pensyon helps the Municipal Social Welfare and Development Office (MSWDO) of Lingayen, Pangasinan
+    run the quarterly social pension payout for indigent senior citizens. Barangay masterlists are imported through a
+    six-stage Python pipeline that validates, cleans and checks eligibility; payout days are planned per barangay and
+    moved off weekends and PH holidays; every release is recorded, and a second claim for the same quarter is blocked.
+    Staff see unclaimed lists and a payout summary report, barangay officials see their own barangay, and seniors see
+    their next payout and claim history.</p>
+  <div class="legend" aria-label="Status legend">
+    <span class="pill live">Live</span> built and running
+    <span class="pill inactive">Inactive</span> set up, not switched on
+    <span class="pill sim">Simulated</span> stands in for a real service
+    <span class="pill plan">Planned</span> not built yet
+  </div>
+
+  <h2>Layered architecture</h2>
+  <div class="layer">
+    <div class="layer-head"><h3>Users</h3><span>three roles, role checks in every route</span></div>
+    <div class="boxes">
+      <div class="box"><strong>MSWDO staff</strong><small>Import masterlists, plan payouts, release claims, reports, user accounts</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Barangay official</strong><small>Own barangay only: seniors, unclaimed list, release claims</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Senior citizen</strong><small>Own record, next payout date and venue, claim history</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>HTTPS · browser</span></div>
+  <div class="layer">
+    <div class="layer-head"><h3>Hosting and delivery</h3><span>free tier</span></div>
+    <div class="boxes">
+      <div class="box"><strong>Render web service</strong><small>gunicorn app:app · auto-seeds the empty SQLite database on start (no permanent disk on the free plan)</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Static files</strong><small>CSS, JS, and vendored Chart.js 4 and Mermaid 11 served by Flask (no CDN needed on presentation day)</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>HTML pages · fetch() JSON</span></div>
+  <div class="layer">
+    <div class="layer-head"><h3>Frontend</h3><span>Jinja2 templates, hand-written CSS, small vanilla JS</span></div>
+    <div class="boxes">
+      <div class="box"><strong>Dashboards</strong><small>Role-specific; claim-rate chart from <code>/api/reports/summary</code></small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Release desk</strong><small>Schedule page: record claim (POST <code>/api/claims</code>), live unclaimed list</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Records and reports</strong><small>Beneficiaries, schedules, claims, payout report with CSV export</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Import and Pipeline pages</strong><small>CSV upload, Mermaid diagram, last run per stage, rejected rows</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>WSGI · Flask routes</span></div>
+  <div class="layer">
+    <div class="layer-head"><h3>Backend (Python 3.11+, Flask 3)</h3><span>app.py · routes/ · services/ · models/ · pipeline/</span></div>
+    <div class="boxes">
+      <div class="box"><strong>Page routes</strong><small><code>routes/pages.py</code>, login and CSRF in <code>routes/helpers.py</code></small><span class="pill live">Live</span></div>
+      <div class="box"><strong>REST API</strong><small><code>routes/api.py</code> under <code>/api</code>, JSON, one error format</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Services</strong><small>ClaimService, schedules, beneficiaries, reports, users, eligibility rules</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Pipeline</strong><small>Acquire → Validate → Clean → Process → Store → Serve, logged per run</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Domain models</strong><small>Person → Beneficiary; User → Staff/Official/BeneficiaryUser; PayoutSchedule; Claim</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>SQL with ? placeholders</span></div>
+  <div class="layer">
+    <div class="layer-head"><h3>Data (SQLite)</h3><span>schema.sql</span></div>
+    <div class="boxes">
+      <div class="box"><strong>barangays</strong><small>32 PSGC barangays of Lingayen</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>beneficiaries</strong><small>OSCA ID (unique), means test, status + reason</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>payout_schedules</strong><small>UNIQUE(barangay, period), original and moved date</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>claims</strong><small>UNIQUE(beneficiary, period) blocks duplicates in the database too</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>users</strong><small>hashed passwords, role, barangay or beneficiary link</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>pipeline_runs / stage_logs / rejects</strong><small>run log shown on the Pipeline page</small><span class="pill live">Live</span></div>
+    </div>
+  </div>
+  <div class="connector"><span>HTTPS · JSON · timeout 5 s · file cache</span></div>
+  <div class="layer">
+    <div class="layer-head"><h3>External APIs</h3><span>called from the backend only</span></div>
+    <div class="boxes">
+      <div class="box"><strong>PSGC API (psgc.gitlab.io)</strong><small>Official barangay list for the residency check; cached 30 days, bundled fallback</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Nager.Date</strong><small>PH public holidays; payout dates move off holidays; cached 7 days, fallback list</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Email notices (Brevo free tier)</strong><small>Payout reminders to officials</small><span class="pill plan">Planned</span></div>
+      <div class="box"><strong>Payments</strong><small>Not needed: the LGU releases cash; the system does not collect money</small><span class="pill inactive">Not applicable</span></div>
+    </div>
+  </div>
+
+  <h2>Build and deployment pipeline</h2>
+  <div class="steps">
+    <div class="step"><strong>1. Local development</strong><small>venv, <code>pip install -r requirements.txt</code>, <code>flask --app app run --debug</code></small><span class="pill live">Live</span></div>
+    <div class="step"><strong>2. Tests</strong><small><code>python -m unittest discover -s tests -v</code></small><span class="pill live">Live</span></div>
+    <div class="step"><strong>3. GitHub</strong><small>feature branches → pull requests reviewed by a teammate → main</small><span class="pill live">Live</span></div>
+    <div class="step"><strong>4. Render build</strong><small><code>render.yaml</code>: build <code>pip install -r requirements.txt</code>, start <code>gunicorn app:app</code></small><span class="pill live">Live</span></div>
+    <div class="step"><strong>5. Live URL</strong><small>Seeds sample data on first start; <code>/api/health</code> check</small><span class="pill live">Live</span></div>
+  </div>
+
+  <h2>Processing pipeline</h2>
+  <div class="mermaid-box">
+<pre class="mermaid">
+flowchart LR
+  A["1 Acquire<br/>CSV masterlist + PSGC barangay API"] --> B{"2 Validate"}
+  B -->|valid| C["3 Clean<br/>names, dates, phones, duplicates"]
+  B -->|invalid| X[("Rejects log")]
+  C -->|duplicate| X
+  C --> D["4 Process<br/>eligibility rules"]
+  D --> E[("5 Store<br/>SQLite")]
+  E --> F["6 Serve<br/>CSV outputs + REST API"]
+  F --> G["Dashboard, schedules, reports"]
+</pre>
+  </div>
+  <div class="wrap" style="margin-top:1rem">
+    <table>
+      <thead><tr><th>Stage</th><th>Input → output</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>1 Acquire</td><td>CSV file → list of row dicts</td><td>Reads the masterlist (checks columns, size) and loads the barangay list from the PSGC API.</td></tr>
+        <tr><td>2 Validate</td><td>rows → valid rows</td><td>Required fields, OSCA ID format, sex, birthdate (not future, not over 120), barangay in PSGC list, income ≥ 0, yes/no fields. Bad rows are logged with the reason.</td></tr>
+        <tr><td>3 Clean</td><td>valid rows → clean records</td><td>Proper-case names, ISO dates, 09XXXXXXXXX phones, barangay code; drops duplicate OSCA IDs and same-person rows (sets); marks inserts vs updates.</td></tr>
+        <tr><td>4 Process</td><td>records → records with status</td><td>Builds <code>Beneficiary</code> objects and applies the eligibility rules (age 60+, residency, no other pension, income limit).</td></tr>
+        <tr><td>5 Store</td><td>records → database rows</td><td>Upserts barangays and beneficiaries in one transaction.</td></tr>
+        <tr><td>6 Serve</td><td>records → CSV files + API</td><td>Writes the cleaned masterlist and rejects CSV; data is served by <code>/api/beneficiaries</code> and the pages.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Key runtime flows</h2>
+  <div class="flows">
+    <div class="flow">
+      <h3>Releasing a payout at the barangay hall</h3>
+      <ol>
+        <li>Staff (or the barangay official) opens the barangay's schedule; the page loads the unclaimed list from <code>GET /api/schedules/:id/unclaimed</code>.</li>
+        <li>The clerk types the senior's OSCA ID and chooses self or authorized representative.</li>
+        <li>The browser sends <code>POST /api/claims</code> with the CSRF token.</li>
+        <li><code>ClaimService.record()</code> checks: role may release for this barangay, schedule is open, senior is in this barangay and eligible, no claim yet for the period.</li>
+        <li>The amount is taken from the schedule (never from the browser) and the claim is inserted; the UNIQUE rule in SQLite is a second guard.</li>
+        <li>201 with the claim: the page shows "Released ₱3,000…" and refreshes the lists. A repeat attempt returns 409 "Duplicate claim blocked…".</li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h3>Importing a barangay masterlist</h3>
+      <ol>
+        <li>Staff uploads a CSV on the Import page (or runs <code>python -m pipeline.run file.csv</code>).</li>
+        <li>A <code>pipeline_runs</code> row is created; the six stages run in order through <code>PipelineStage.execute()</code>, which times and counts each one.</li>
+        <li>Acquire calls the PSGC API (or its cache) for the barangay list.</li>
+        <li>Validate and Clean reject bad and duplicate rows with reasons; Process sets eligibility.</li>
+        <li>Store saves in one transaction; Serve writes the output CSVs.</li>
+        <li>Stage logs and rejects are saved and the Pipeline page shows the run.</li>
+      </ol>
+    </div>
+    <div class="flow">
+      <h3>Planning a quarter</h3>
+      <ol>
+        <li>Staff enters the period, first payout day and barangays per day.</li>
+        <li>The holiday service gets PH holidays from Nager.Date (or cache/fallback).</li>
+        <li><code>next_working_day()</code> (recursive) moves each date off weekends and holidays; the reason is stored.</li>
+        <li>One schedule per barangay is inserted; seniors see the date and venue on their dashboard.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>What is not built yet</h2>
+  <p>Email or SMS reminders before payout day (planned: Brevo free tier). Photo or e-signature proof of receipt.
+    A permanent hosted database: on Render's free plan the SQLite file resets on redeploy, so the app reseeds itself.</p>
+
+  <footer>Group 6 · Untalan, Caasi, Manaois · ELEC4-A, Pangasinan State University · SY 2026-2027. All people in the sample data are made up.</footer>
+</main>
+<script src="../static/vendor/mermaid.min.js"></script>
+<script>
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: true, securityLevel: "strict",
+      theme: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral" });
+  }
+</script>
+</body>
+</html>

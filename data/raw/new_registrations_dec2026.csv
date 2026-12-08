@@ -1,0 +1,25 @@
+osca_id,last_name,first_name,middle_name,sex,birthdate,barangay,address,contact_no,monthly_income,has_other_pension
+LNG-00100,Datuin,Carmelita,Fernandez,F,1965-01-03,Rosario,"Purok 5, Rosario",,0,No
+LNG-00101,Mangaoang,  Benigno ,Espiritu,Male,1958-01-31,Bantayan,"Purok 5, Bantayan",,"1,200",no
+LNG-00102,Soriano,Rosalinda,Ramos,f,1965-11-12,MANIBOC,"Purok 4, Maniboc",0950-535-8466,500,No
+LNG-00103,Navarro,Virginia,De Guzman,Female,"February 11, 1958",NAGUELGUEL,"Purok 3, Naguelguel",09275466602,0,
+LNG-00104,Garcia,Vicente,Aquino,M,09/19/1943,Quibaol,"Purok 2, Quibaol",09943916362,500,No
+LNG-00105,Aquino,Corazon,Rosario,f,1935-11-08,LIBSONG EAST,"Purok 1, Libsong East",09157410632,,no
+LNG-00106,Manalo,Honorio,Fernandez,Male,08-Mar-1962,Tonton,"Purok 7, Tonton",,PHP 1500,No
+lng-00107,Bautista,Teresita,Espiritu,F,09/24/1935,Tonton,"Purok 1, Tonton",09227758057,0,No
+lng-00108,TAMAYO,Natividad,Untalan,f,12/20/1935,Lasip,"Purok 1, Lasip",0952-443-2609,0,No
+LNG-00109,CABALLERO,Orlando,Ignacio,m,1964-07-23,Pangapisan Sur,"Purok 6, Pangapisan Sur",,,no
+LNG-00110,ROSARIO,Beatriz,Untalan,F,1942-01-22,ROSARIO,"Purok 6, Rosario",09817818496,0,No
+lng-00111,Garcia,  Dolores ,Reyes,Female,1966-10-29,Dulag,"Purok 1, Dulag",0930-103-1180,PHP 1500,No
+LNG-00112,Aquino,  Santiago ,Espiritu,M,1941-06-14,Maniboc,"Purok 2, Maniboc",,0,No
+LNG-00113,Mangaoang,Virginia,Zamora,f,20-Sep-1957,Lasip,"Purok 5, Lasip",09727638050,2500,N
+LNG-00114,Espiritu,Pedro,Valdez,m,"June 04, 1955",MANIBOC,"Purok 7, Maniboc",+63 944 218 1786,2500,
+LNG-00115,Manalo,Nestor,Caballero,M,1939-05-26,Basing,"Purok 1, Basing",0994-706-5175,,
+LNG-00116,LOPEZ,Santiago,Zamora,Male,"August 30, 1956",Malawa,"Purok 3, Malawa",,,
+LNG-00117,Zamora,Felipe,Aquino,M,12/16/1955,Matalava,"Purok 4, Matalava",+63 950 799 8234,"1,200",
+LNG-00006,Ignacio,Imelda,Mangaoang,f,"October 04, 1950",Baay,"Purok 2 (moved), Baay",0917-555-0142,0,
+LNG-00031,Reyes,Mariano,Tolentino,m,12/28/1935,Dorongan,"Purok 7, Dorongan",+63 985 740 2649,"4,000",N
+LNG-00140,Datuin,Carmelita,Fernandez,F,31/02/1950,Rosario,"Purok 5, Rosario",,0,No
+LNG-00141,Mangaoang,  Benigno ,Espiritu,Male,1958-01-31,Bantayan,"Purok 5, Bantayan",,-200,no
+LNG-00102,Soriano,Rosalinda,Ramos,f,1965-11-12,MANIBOC,"Purok 4, Maniboc",0950-535-8466,500,No
+LNG-00142,Abalos,  Domingo ,Santos,m,14-Jan-1950,Balococ,"Purok 3, Balococ",0919-186-1935,500,N

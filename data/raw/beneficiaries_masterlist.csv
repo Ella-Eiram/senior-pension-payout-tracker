@@ -1,0 +1,103 @@
+osca_id,last_name,first_name,middle_name,sex,birthdate,barangay,address,contact_no,monthly_income,has_other_pension
+LNG-00001,Datuin,  Santiago ,Dela Cruz,M,"July 28, 1952",Aliwekwek,"Purok 7, Aliwekwek",,2500,
+lng-00002,Soriano,Imelda,Reyes,F,22-Jun-1957,Aliwekwek,"Purok 6, Aliwekwek",09557314012,2500,N
+LNG-00003,Rosario,Mariano,Zamora,Male,"January 07, 1935",Aliwekwek,"Purok 4, Aliwekwek",,"1,200",N
+LNG-00004,Cabrera,Teresita,Fabia,Female,1941-08-09,Baay,"Purok 4, Baay",+63 913 476 6902,0,
+LNG-00005,Zamora,Ricardo,Galvez,m,1968-11-05,BAAY,"Purok 2, Baay",0942-774-5788,2500,
+LNG-00006,Ignacio,Imelda,Mangaoang,f,"October 04, 1950",Baay,"Purok 7, Baay",,0,
+lng-00007,Gonzales,Perla,Cabrera,f,03-Aug-1946,Balangobong,"Purok 1, Balangobong",,0,
+LNG-00008,Ignacio,Honorio,Domingo,m,15-Jul-1939,Balangobong,"Purok 2, Balangobong",0989-174-9254,"1,200",No
+LNG-00009,Espiritu,Corazon,Datuin,f,07/13/1940,Balangobong,"Purok 4, Balangobong",,PHP 1500,No
+LNG-00010,Abalos,  Domingo ,Santos,m,14-Jan-1950,Balococ,"Purok 3, Balococ",0919-186-1935,500,N
+LNG-00011,Zamora,Vicente,Velasco,Male,"August 01, 1944",BALOCOC,"Purok 4, Balococ",+63 931 358 1855,0,No
+lng-00012,Galvez,Benigno,Villanueva,Male,1964-11-15,Balococ,"Purok 2, Balococ",,0,yes
+LNG-00013,VALDEZ,Virginia,Tolentino,f,09/01/1954,Bantayan,"Purok 2, Bantayan",0920-742-8783,,
+LNG-00014,Fabia,Teresita,Ocampo,f,1961-07-08,Bantayan,"Purok 7, Bantayan",+63 922 459 5877,PHP 1500,No
+LNG-00015,Garcia,Mariano,Rivera,m,12-Feb-1951,Bantayan,"Purok 6, Bantayan",09974632979,"1,200",No
+LNG-00016,DELA CRUZ,Orlando,Garcia,Male,01/28/1955,Basing,"Purok 3, Basing",0923-201-3781,,No
+lng-00017,CASTILLO,  Adelaida ,Tolentino,Female,1955-06-01,Basing,"Purok 7, Basing",09427954630,,N
+LNG-00018,Velasco,Beatriz,Soriano,Female,"August 31, 1939",Basing,"Purok 3, Basing",,500,N
+LNG-00019,Valdez,Adelaida,Pascual,F,1964-04-26,Capandanan,"Purok 3, Capandanan",0998-654-5676,0,no
+lng-00020,Velasco,Domingo,Domingo,m,19-Aug-1959,Capandanan,"Purok 7, Capandanan",0914-310-8593,500,Y
+LNG-00021,GALVEZ,Antonio,Galvez,m,09/04/1958,Capandanan,"Purok 3, Capandanan",0997-765-8179,0,no
+LNG-00022,BAUTISTA,Santiago,Navarro,m,1942-02-05,DOMALANDAN CENTER,"Purok 2, Domalandan Center",0953-973-1684,2500,No
+LNG-00023,Rosario,Herminia,Rivera,f,07-Mar-1935,Domalandan Center,"Purok 6, Domalandan Center",+63 945 676 6126,"1,200",N
+LNG-00024,TOLENTINO,Eduardo,Mangaoang,Male,1959-10-21,Domalandan Center,"Purok 6, Domalandan Center",,2500,no
+LNG-00025,Lopez,Vicente,Perez,Male,"December 23, 1942",DOMALANDAN EAST,"Purok 5, Domalandan East",,0,no
+LNG-00026,SANTOS,Leonardo,Rivera,m,01/16/1934,DOMALANDAN EAST,"Purok 4, Domalandan East",09436207979,0,no
+LNG-00027,REYES,Virginia,Garcia,Female,12-Dec-1947,Domalandan East,"Purok 6, Domalandan East",+63 976 149 5142,2500,no
+lng-00028,Rosario,  Josefina ,Lopez,Female,01/19/1964,DOMALANDAN WEST,"Purok 3, Domalandan West",+63 978 358 7483,"8,500",N
+LNG-00029,Cabrera,Ricardo,Domingo,M,21-Apr-1951,DOMALANDAN WEST,"Purok 1, Domalandan West",+63 981 970 6475,PHP 1500,
+LNG-00030,Manalo,Felicidad,Quinto,f,02-Jan-1955,Domalandan West,"Purok 2, Domalandan West",0965-949-3836,PHP 1500,
+LNG-00031,Reyes,Mariano,Tolentino,m,12/28/1935,Dorongan,"Purok 7, Dorongan",+63 985 740 2649,0,N
+LNG-00032,Navarro,  Erlinda ,Galvez,f,20-Dec-1946,Dorongan,"Purok 6, Dorongan",+63 990 549 9261,500,
+LNG-00033,Ramos,Orlando,Ramos,Male,"March 31, 1942",DORONGAN,"Purok 3, Dorongan",+63 922 929 9427,"1,200",N
+lng-00034,TAMAYO,  Rogelio ,Tolentino,m,1951-12-03,Dulag,"Purok 7, Dulag",0970-910-2014,0,
+LNG-00035,Rosario,Carmelita,Rivera,F,1938-12-19,Dulag,"Purok 2, Dulag",09984148288,2500,N
+LNG-00036,Tolentino,  Santiago ,Tamayo,Male,1941-06-11,Dulag,"Purok 2, Dulag",09813235607,500,N
+lng-00037,Quinto,  Corazon ,Cabrera,f,27-Apr-1951,Estanza,"Purok 7, Estanza",0942-919-2584,500,No
+LNG-00038,Datuin,Natividad,Perez,Female,1954-08-18,Estanza,"Purok 3, Estanza",,500,no
+LNG-00039,Quinto,Leticia,Rosario,f,16-Dec-1944,Estanza,"Purok 5, Estanza",+63 933 230 9762,0,no
+LNG-00040,Lopez,  Perla ,Datuin,Female,06-Feb-1956,Lasip,"Purok 3, Lasip",+63 977 312 2075,,
+LNG-00041,UNTALAN,Teodoro,Fernandez,M,1960-02-01,Lasip,"Purok 5, Lasip",09283202121,12000,N
+LNG-00042,Garcia,Felipe,Caballero,Male,"May 23, 1946",Lasip,"Purok 5, Lasip",,0,
+lng-00043,Quinto,Erlinda,Datuin,f,1959-12-14,Libsong East,"Purok 1, Libsong East",09158899339,0,No
+LNG-00044,Valdez,Gregorio,Garcia,Male,12/09/1947,Libsong East,"Purok 7, Libsong East",,,No
+lng-00045,VILLANUEVA,Virginia,Untalan,Female,09/03/1938,Libsong East,"Purok 1, Libsong East",+63 971 253 9537,0,No
+LNG-00046,Valdez,Adelaida,Rivera,f,31-May-1958,Libsong West,"Purok 4, Libsong West",0928-550-8565,0,no
+LNG-00047,MANALO,Mariano,Zamora,Male,19-Oct-1941,Libsong West,"Purok 5, Libsong West",0958-180-9251,PHP 1500,no
+LNG-00048,Bautista,Carmelita,Tamayo,f,1953-08-04,Libsong West,"Purok 5, Libsong West",,0,No
+LNG-00049,Aquino,  Dolores ,Soriano,Female,1960-11-17,Malawa,"Purok 6, Malawa",0921-382-1510,PHP 1500,N
+LNG-00050,Cabrera,Honorio,Quinto,m,02/17/1953,Malawa,"Purok 2, Malawa",,500,No
+LNG-00051,Cabrera,  Vicente ,Santos,m,"July 06, 1940",Malawa,"Purok 3, Malawa",09719890482,0,N
+LNG-00052,Tamayo,Adelaida,Reyes,Female,1947-07-16,MALIMPUEC,"Purok 4, Malimpuec",+63 987 972 4276,PHP 1500,no
+LNG-00053,Soriano,  Antonio ,Mendoza,M,03/31/1948,Malimpuec,"Purok 1, Malimpuec",0935-185-7531,0,no
+lng-00054,BAUTISTA,Milagros,Zamora,f,"March 31, 1942",Malimpuec,"Purok 3, Malimpuec",+63 975 158 1550,"1,200",no
+LNG-00055,Castillo,Virginia,Garcia,f,"April 09, 1955",Maniboc,"Purok 2, Maniboc",+63 980 966 8672,0,no
+LNG-00056,RIVERA,Carmelita,Villanueva,f,08/06/1949,Maniboc,"Purok 6, Maniboc",+63 996 399 4236,2500,No
+LNG-00057,AQUINO,Milagros,Castillo,F,"October 04, 1962",Maniboc,"Purok 1, Maniboc",+63 926 967 0768,0,no
+LNG-00058,Mangaoang,Perla,Sison,F,1962-11-20,MATALAVA,"Purok 2, Matalava",0953-959-5155,,No
+LNG-00059,Galvez,Adelaida,Aquino,Female,1933-06-01,Matalava,"Purok 6, Matalava",,500,no
+lng-00060,Abalos,Rogelio,Fabia,m,14-Mar-1961,Matalava,"Purok 1, Matalava",,500,no
+LNG-00061,Quinto,Pedro,Castillo,Male,"September 13, 1956",Naguelguel,"Purok 4, Naguelguel",,,N
+LNG-00062,Velasco,Teodoro,Aquino,M,"May 06, 1962",Naguelguel,"Purok 2, Naguelguel",0936-457-9018,"1,200",N
+LNG-00063,Velasco,  Virginia ,Perez,f,03-Aug-1957,NAGUELGUEL,"Purok 5, Naguelguel",0979-734-2400,PHP 1500,No
+LNG-00064,Valdez,Zenaida,Espiritu,Female,1967-09-07,Namolan,"Purok 3, Namolan",,PHP 1500,
+LNG-00065,Galvez,  Santiago ,Pascual,Male,25-Nov-1935,Namolan,"Purok 5, Namolan",0995-948-9707,,No
+LNG-00066,Aquino,Dolores,Mendoza,F,"December 04, 1950",Namolan,"Purok 5, Namolan",,0,no
+LNG-00067,Soriano,  Domingo ,Zamora,M,"February 25, 1957",Pangapisan North,"Purok 6, Pangapisan North",09866821856,0,
+lng-00068,DELA CRUZ,Gloria,Rivera,F,1962-06-10,Pangapisan North,"Purok 5, Pangapisan North",+63 972 671 9070,PHP 1500,
+LNG-00069,Aquino,  Pedro ,Valdez,M,1962-10-25,Pangapisan North,"Purok 4, Pangapisan North",,2500,no
+lng-00070,GALVEZ,Teresita,Mendoza,f,12/05/1934,Pangapisan Sur,"Purok 7, Pangapisan Sur",0964-282-8307,500,no
+LNG-00071,Castillo,Orlando,De Guzman,Male,"July 15, 1950",Pangapisan Sur,"Purok 5, Pangapisan Sur",0983-543-2742,0,
+LNG-00072,Rivera,Corazon,Navarro,Female,"May 18, 1965",Pangapisan Sur,"Purok 2, Pangapisan Sur",0977-871-9044,,N
+LNG-00073,Domingo,  Corazon ,Mendoza,f,09-Dec-1952,Poblacion,"Purok 4, Poblacion",0910-432-3364,"1,200",
+LNG-00074,Dela Cruz,Milagros,Valdez,f,"August 06, 1936",Poblacion,"Purok 7, Poblacion",0997-859-8233,500,no
+LNG-00075,Zamora,Beatriz,Untalan,Female,1948-05-12,Poblacion,"Purok 2, Poblacion",09125931851,0,no
+LNG-00076,GONZALES,Benigno,Rosario,M,1956-08-21,Quibaol,"Purok 1, Quibaol",09898652631,0,no
+LNG-00077,Espiritu,Remedios,Rivera,F,03-Apr-1965,Quibaol,"Purok 2, Quibaol",,,No
+LNG-00078,CABALLERO,  Carmelita ,Zamora,F,"October 17, 1934",Quibaol,"Purok 4, Quibaol",,0,N
+LNG-00079,VELASCO,Erlinda,Lopez,f,1943-05-29,Rosario,"Purok 1, Rosario",0951-367-1411,PHP 1500,no
+lng-00080,De Guzman,  Imelda ,Rivera,Female,08-Jan-1941,ROSARIO,"Purok 2, Rosario",0938-426-1891,500,N
+LNG-00081,Fernandez,  Gregorio ,Rivera,M,30-Mar-1959,Rosario,"Purok 4, Rosario",,0,No
+LNG-00082,CABALLERO,Virginia,Reyes,Female,1942-12-08,SABANGAN,"Purok 3, Sabangan",,0,N
+LNG-00083,Cabrera,Leticia,Pascual,Female,1963-09-06,Sabangan,"Purok 5, Sabangan",09483196934,0,no
+LNG-00084,Aquino,  Leticia ,Dela Cruz,Female,03-Nov-1957,Sabangan,"Purok 4, Sabangan",,2500,
+LNG-00085,Ramos,Milagros,Ignacio,F,"February 10, 1964",Talogtog,"Purok 6, Talogtog",0979-526-1548,0,no
+lng-00086,Cabrera,Natividad,Domingo,f,14-May-1960,Talogtog,"Purok 4, Talogtog",09926971552,2500,no
+LNG-00087,Fabia,Ricardo,Reyes,m,03/07/1965,Talogtog,"Purok 7, Talogtog",+63 932 760 6184,500,
+LNG-00088,SORIANO,Nestor,Rosario,Male,22-Nov-1962,Tonton,"Purok 3, Tonton",0937-921-5716,"1,200",no
+LNG-00089,Ocampo,Felipe,De Guzman,m,09/22/1933,TONTON,"Purok 3, Tonton",+63 968 394 9607,PHP 1500,N
+LNG-00090,Bautista,  Isidro ,Zamora,Male,"August 10, 1938",Tonton,"Purok 6, Tonton",,0,No
+LNG-00091,Sison,Leonardo,Manalo,m,18-Apr-1952,Tumbar,"Purok 5, Tumbar",09435533121,PHP 1500,no
+LNG-00092,Ocampo,  Nestor ,Abalos,Male,23-Dec-1954,TUMBAR,"Purok 1, Tumbar",09327556975,0,no
+LNG-00093,ESPIRITU,Adelaida,Aquino,Female,1938-06-07,TUMBAR,"Purok 2, Tumbar",09721861623,0,no
+LNG-00094,Bautista,  Gloria ,Bautista,f,"August 02, 1946",Wawa,"Purok 4, Wawa",,PHP 1500,no
+lng-00095,Soriano,Honorio,Reyes,M,03/12/1953,Wawa,"Purok 1, Wawa",09202345282,2500,No
+LNG-00096,Perez,Felipe,Santos,Male,"August 04, 1966",Wawa,"Purok 1, Wawa",09358434139,0,No
+LNG-09001,Datuin,,Dela Cruz,M,"July 28, 1952",Aliwekwek,"Purok 7, Aliwekwek",,2500,
+LNG-09002,Soriano,Imelda,Reyes,F,2031-02-14,Aliwekwek,"Purok 6, Aliwekwek",09557314012,2500,N
+LNG-09003,Rosario,Mariano,Zamora,Male,"January 07, 1935",Bonuan Gueset,"Purok 4, Aliwekwek",,"1,200",N
+LNG-09004,Cabrera,Teresita,Fabia,X,1941-08-09,Baay,"Purok 4, Baay",+63 913 476 6902,0,
+LNG-00008,Ignacio,Honorio,Domingo,m,15-Jul-1939,Balangobong,"Purok 2, Balangobong",0989-174-9254,"1,200",No
+LNG-09005,DELA CRUZ,Orlando,Garcia,Male,01/28/1955,Basing,"Purok 3, Basing",0923-201-3781,,No
