@@ -1,0 +1,51 @@
+{% macro field(name, label, form, errors, type="text", hint="", required=false, attrs="") -%}
+{% set err = errors.get(name) %}
+<div class="field{% if err %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+  <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') if form.get(name) is not none else '' }}"
+    {% if required %}required{% endif %} {% if err or hint %}aria-describedby="{{ 'e-' ~ name if err else 'h-' ~ name }}"{% endif %}
+    {% if err %}aria-invalid="true"{% endif %} {{ attrs|safe }}>
+  {% if err %}<span class="error-text" id="e-{{ name }}">{{ err }}</span>
+  {% elif hint %}<span class="hint" id="h-{{ name }}">{{ hint }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro select(name, label, options, form, errors, required=false, hint="", blank=None) -%}
+{% set err = errors.get(name) %}
+<div class="field{% if err %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</label>
+  <select id="f-{{ name }}" name="{{ name }}" {% if required %}required{% endif %}
+    {% if err %}aria-invalid="true" aria-describedby="e-{{ name }}"{% elif hint %}aria-describedby="h-{{ name }}"{% endif %}>
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for value, text in options %}
+    <option value="{{ value }}" {% if form.get(name)|string == value|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {% if err %}<span class="error-text" id="e-{{ name }}">{{ err }}</span>
+  {% elif hint %}<span class="hint" id="h-{{ name }}">{{ hint }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro form_error(errors) -%}
+{% if errors.get('_') %}<div class="flash error" role="alert">{{ errors['_'] }}</div>{% endif %}
+{% if errors %}<p class="visually-hidden" role="alert">The form has errors. Check the highlighted fields.</p>{% endif %}
+{%- endmacro %}
+
+{% macro badge(value) -%}
+<span class="badge {{ value }}">{{ value|replace('_', ' ')|capitalize }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro pager(page, pages, endpoint) -%}
+{% if pages > 1 %}
+<nav class="actions" aria-label="Pages" style="margin-top:1rem">
+  {% set args = request.args.to_dict() %}
+  {% if page > 1 %}{% set _ = args.update({'page': page - 1}) %}<a class="btn btn-sm" href="{{ url_for(endpoint, **args) }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}{% set _ = args.update({'page': page + 1}) %}<a class="btn btn-sm" href="{{ url_for(endpoint, **args) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

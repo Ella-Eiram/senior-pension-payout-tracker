@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Payout report{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Payout summary report</h1>
+    <p>Released and unclaimed pensions per barangay for {{ period or 'no period yet' }}</p>
+  </div>
+  <div class="actions">
+    {% if current_user.role == 'staff' and summary %}
+    <a class="btn" href="{{ url_for('api.report_csv', period=period) }}">Download CSV</a>
+    {% endif %}
+    <button class="btn" type="button" onclick="window.print()">Print</button>
+  </div>
+</div>
+<form class="filters" method="get">
+  <div class="field"><label for="period">Period</label>
+    <select id="period" name="period">{% for p in periods %}<option {% if p == period %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Show</button>
+</form>
+
+{% if summary %}
+{% set t = summary.totals %}
+{% if current_user.role == 'staff' %}
+<section class="kpis">
+  <div class="kpi"><div class="label">Claim rate</div><div class="value">{{ t.claim_rate }}%</div>
+    <div class="note">{{ t.claimed }} of {{ t.eligible }} eligible</div></div>
+  <div class="kpi"><div class="label">Released</div><div class="value">{{ t.released|peso }}</div></div>
+  <div class="kpi"><div class="label">Not yet released</div><div class="value">{{ t.unreleased_amount|peso }}</div>
+    <div class="note">{{ t.unclaimed }} seniors</div></div>
+  <div class="kpi"><div class="label">Spread across barangays</div><div class="value">±{{ summary.stats.std_rate }}</div>
+    <div class="note">std. dev. of claim rate across {{ summary.stats.due_barangays }} barangays whose payout day has come</div></div>
+</section>
+{% if summary.duplicate_claims %}<div class="flash error" role="alert">Integrity check: {{ summary.duplicate_claims }} duplicate claims found.</div>
+{% else %}<p class="muted">Integrity check: no duplicate claims in {{ period }}.</p>{% endif %}
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Barangay</th><th>Payout date</th><th>Status</th><th class="num">Eligible</th><th class="num">Claimed</th>
+      <th class="num">Unclaimed</th><th class="num">Released</th><th class="num">Claim rate</th></tr></thead>
+    <tbody>
+    {% for r in summary.rows %}
+      <tr>
+        <td><a href="{{ url_for('pages.schedule_detail', schedule_id=r.schedule_id) }}">{{ r.barangay }}</a></td>
+        <td>{{ r.payout_date|nice_date }}{% if not r.due %} <span class="badge scheduled">upcoming</span>{% endif %}</td><td>{{ badge(r.status) }}</td>
+        <td class="num">{{ r.eligible }}</td><td class="num">{{ r.claimed }}</td><td class="num">{{ r.unclaimed }}</td>
+        <td class="num">{{ r.released|peso }}</td><td class="num">{{ r.claim_rate }}%</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="empty">No schedules for this period.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if current_user.role == 'staff' %}
+    <tfoot><tr><td colspan="3">Total</td><td class="num">{{ t.eligible }}</td><td class="num">{{ t.claimed }}</td>
+      <td class="num">{{ t.unclaimed }}</td><td class="num">{{ t.released|peso }}</td><td class="num">{{ t.claim_rate }}%</td></tr></tfoot>
+    {% endif %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}

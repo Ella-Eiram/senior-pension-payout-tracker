@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Pipeline{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Processing pipeline</h1>
+    <p>How a barangay masterlist becomes payout-ready records. Run it here (Import) or with <code>python -m pipeline.run</code>.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('pages.import_csv') }}">Run an import</a>
+</div>
+
+<section class="card" aria-labelledby="diagram-title">
+  <h2 id="diagram-title">Pipeline diagram</h2>
+  <div class="mermaid-box">
+<pre class="mermaid">
+flowchart LR
+  A["1 Acquire<br/>CSV masterlist + PSGC barangay API"] --> B{"2 Validate"}
+  B -->|valid| C["3 Clean<br/>names, dates, phones, duplicates"]
+  B -->|invalid| X[("Rejects log")]
+  C -->|duplicate| X
+  C --> D["4 Process<br/>eligibility rules"]
+  D --> E[("5 Store<br/>SQLite")]
+  E --> F["6 Serve<br/>CSV outputs + REST API"]
+  F --> G["Dashboard, schedules, reports"]
+</pre>
+  </div>
+</section>
+
+{% if run %}
+<section class="card" aria-labelledby="run-title">
+  <div class="card-head">
+    <h2 id="run-title">Run #{{ run.id }} · {{ run.source }}</h2>
+    <span>{{ badge(run.status) }} <small class="muted">{{ run.started_at|replace('T', ' ') }} by {{ run.triggered_by }}</small></span>
+  </div>
+  <div class="stages">
+    {% for s in stages %}
+    <div class="stage {{ s.status }}">
+      <span class="n">Stage {{ s.stage_order }}</span>
+      <strong>{{ s.stage_name }}</strong>
+      <span class="io">{{ s.records_in }} in → {{ s.records_out }} out</span><br>
+      {% if s.errors %}<span class="badge failed">{{ s.errors }} rejected</span>{% else %}{{ badge(s.status) }}{% endif %}
+      <div><small>{{ s.duration_ms }} ms</small></div>
+      <p style="margin:.3rem 0 0;font-size:.82rem" class="muted">{{ s.message }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% if run.status == 'done' %}
+  <p style="margin:1rem 0 0">Outputs:
+    <a href="{{ url_for('pages.processed_file', name='masterlist_run_%d.csv'|format(run.id)) }}">cleaned masterlist</a> ·
+    <a href="{{ url_for('pages.processed_file', name='rejects_run_%d.csv'|format(run.id)) }}">rejected rows</a></p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="rej-title">
+  <h2 id="rej-title">Rejected rows ({{ rejects|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="num">CSV row</th><th>OSCA ID</th><th>Stage</th><th>Reason</th></tr></thead>
+      <tbody>
+      {% for r in rejects %}
+        <tr><td class="num">{{ r.row_number }}</td><td class="mono">{{ r.osca_id or '—' }}</td><td>{{ r.stage }}</td><td>{{ r.reason }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">Every row passed.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="hist-title">
+  <h2 id="hist-title">Run history</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Source</th><th>Started</th><th>Status</th><th class="num">In</th><th class="num">Saved</th><th class="num">Rejected</th><th>By</th></tr></thead>
+      <tbody>
+      {% for r in runs %}
+        <tr><td><a href="{{ url_for('pages.pipeline', run=r.id) }}">{{ r.id }}</a></td><td>{{ r.source }}</td><td>{{ r.started_at|replace('T', ' ') }}</td>
+          <td>{{ badge(r.status) }}</td><td class="num">{{ r.records_in }}</td><td class="num">{{ r.records_out }}</td><td class="num">{{ r.rejected }}</td><td>{{ r.triggered_by }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/mermaid.min.js') }}"></script>
+<script>
+  if (window.mermaid) {
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", securityLevel: "strict" });
+  }
+</script>
+{% endblock %}

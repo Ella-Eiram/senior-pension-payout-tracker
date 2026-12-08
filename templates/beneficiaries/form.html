@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select, form_error, csrf %}
+{% block title %}{{ 'Edit' if record else 'Add' }} beneficiary{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit ' ~ record.full_name if record else 'Add a beneficiary' }}</h1>
+    <p>Eligibility is checked automatically when you save (age 60+, lives in {{ municipality }}, no other pension, income within the LGU limit).</p>
+  </div>
+</div>
+<div class="card">
+  {{ form_error(errors) }}
+  <form class="form" method="post" novalidate>
+    {{ csrf() }}
+    <fieldset>
+      <legend>Identity</legend>
+      <div class="form-grid">
+        {{ field('osca_id', 'OSCA ID', form, errors, required=true, hint='Format: LNG-00123') }}
+        {{ field('last_name', 'Last name', form, errors, required=true, attrs='autocomplete="family-name"') }}
+        {{ field('first_name', 'First name', form, errors, required=true, attrs='autocomplete="given-name"') }}
+        {{ field('middle_name', 'Middle name', form, errors) }}
+        {{ select('sex', 'Sex', [('M', 'Male'), ('F', 'Female')], form, errors, required=true, blank='Choose…') }}
+        {{ field('birthdate', 'Birthdate', form, errors, type='date', required=true) }}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Address and contact</legend>
+      <div class="form-grid">
+        {{ select('barangay_code', 'Barangay', barangays.items()|list, form, errors, required=true, blank='Choose…') }}
+        {{ field('address', 'Street / purok', form, errors) }}
+        {{ field('contact_no', 'Mobile number', form, errors, type='tel', hint='09XXXXXXXXX', attrs='inputmode="tel"') }}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Means test</legend>
+      <div class="form-grid">
+        {{ field('monthly_income', 'Monthly income (PHP)', form, errors, type='number', hint='0 if none', attrs='min="0" step="0.01" inputmode="decimal"') }}
+        <div class="field">
+          <span class="label">Other pension</span>
+          <label class="check"><input type="checkbox" name="has_other_pension" value="yes"
+            {% if form.get('has_other_pension') in (true, 'yes', 'on', 'True', '1') %}checked{% endif %}>
+            Receives SSS, GSIS or another pension</label>
+          {# hidden comes after the checkbox: the first value wins when both are sent #}
+          <input type="hidden" name="has_other_pension" value="no">
+          {% if errors.get('has_other_pension') %}<span class="error-text">{{ errors.has_other_pension }}</span>{% endif %}
+        </div>
+      </div>
+    </fieldset>
+    {% if record %}
+    <fieldset>
+      <legend>Record status</legend>
+      <div class="form-grid">
+        {{ select('status', 'Active?', [('active', 'Active (check eligibility)'), ('inactive', 'Inactive (deceased, moved away)')],
+                  {'status': 'inactive' if (form.get('status') == 'inactive') else 'active'}, errors) }}
+        {{ field('status_reason', 'Reason if inactive', form if form.get('status') == 'inactive' else {}, errors) }}
+      </div>
+    </fieldset>
+    {% endif %}
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn" href="{{ url_for('pages.beneficiary_detail', beneficiary_id=record.id) if record else url_for('pages.beneficiaries') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

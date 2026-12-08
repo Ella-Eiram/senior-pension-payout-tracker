@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf %}
+{% block title %}{{ s.barangay_name }} {{ s.period }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ s.barangay_name }} · {{ s.period }}</h1>
+    <p>{{ s.payout_date|nice_date }} at {{ s.venue }} · {{ s.amount|peso }} per senior · {{ badge(s.status) }}</p>
+  </div>
+  {% if current_user.can_manage_records() %}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('pages.schedule_edit', schedule_id=s.id) }}">Edit schedule</a>
+    {% if not s.claimed_count %}
+    <form method="post" action="{{ url_for('pages.schedule_delete', schedule_id=s.id) }}" data-confirm="Delete this schedule?">
+      {{ csrf() }}<button class="btn btn-danger" type="submit">Delete</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% if s.moved_reason %}<p class="callout">Moved from {{ s.original_date|nice_date }}: {{ s.moved_reason }}.</p>{% endif %}
+
+<div class="grid grid-2">
+  <section class="card" aria-labelledby="release-title">
+    <h2 id="release-title">Record a claim</h2>
+    {% if s.status != 'open' %}
+      <p class="muted">This payout is <strong>{{ s.status }}</strong>. {% if current_user.can_manage_records() %}Edit the schedule and set it to open to release payouts.{% endif %}</p>
+    {% else %}
+    <form id="claimForm" class="form" novalidate data-no-busy="1">
+      <div class="field">
+        <label for="osca">Beneficiary OSCA ID</label>
+        <input id="osca" name="osca_id" required placeholder="LNG-00012" autocomplete="off" aria-describedby="claimResult">
+      </div>
+      <fieldset>
+        <legend>Who is claiming?</legend>
+        <label class="check"><input type="radio" name="claimant_type" value="self" checked> The senior</label>
+        <label class="check"><input type="radio" name="claimant_type" value="representative"> Authorized representative</label>
+        <div class="field" id="repField" hidden style="margin-top:.6rem">
+          <label for="rep">Representative's full name</label>
+          <input id="rep" name="representative_name">
+        </div>
+      </fieldset>
+      <div class="field"><label for="remarks">Remarks</label><input id="remarks" name="remarks" maxlength="200" placeholder="Optional"></div>
+      <button class="btn btn-primary" type="submit">Release {{ s.amount|peso }}</button>
+    </form>
+    <div id="claimResult" class="result" aria-live="polite"></div>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="unclaimed-title">
+    <div class="card-head">
+      <h2 id="unclaimed-title">Not yet claimed <span id="unclaimedCount" class="badge"></span></h2>
+      <button class="btn btn-sm" type="button" id="reloadUnclaimed">Refresh</button>
+    </div>
+    <div id="unclaimedList"><p class="loading">Loading…</p></div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:1rem">
+  <h2>Released ({{ claims|length }})</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>OSCA ID</th><th>Name</th><th>Claimant</th><th>Released by</th>{% if current_user.can_manage_records() %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for c in claims %}
+        <tr>
+          <td>{{ c.claimed_at|replace('T', ' ') }}</td><td class="mono">{{ c.osca_id }}</td><td>{{ c.beneficiary_name }}</td>
+          <td>{{ 'Self' if c.claimant_type == 'self' else 'Rep: ' ~ c.representative_name }}</td><td>{{ c.released_by_name or '—' }}</td>
+          {% if current_user.can_manage_records() %}<td>{% if s.status != 'closed' %}
+            <form method="post" action="{{ url_for('pages.claim_void', claim_id=c.id) }}" data-confirm="Void this claim? Use this only for a wrong entry.">
+              {{ csrf() }}<button class="btn btn-sm btn-danger" type="submit">Void</button></form>{% endif %}</td>{% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No claims released yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const scheduleId = {{ s.id }};
+  const listBox = document.getElementById("unclaimedList");
+  const countBadge = document.getElementById("unclaimedCount");
+
+  async function loadUnclaimed() {
+    listBox.innerHTML = '<p class="loading">Loading…</p>';
+    try {
+      const data = await Pensyon.api("GET", `/api/schedules/${scheduleId}/unclaimed`);
+      countBadge.textContent = data.count;
+      if (!data.items.length) { listBox.innerHTML = '<p class="empty">Everyone on the list has claimed.</p>'; return; }
+      const rows = data.items.map((b) => `<tr><td class="mono"><button type="button" class="link-btn" data-osca="${Pensyon.escapeHtml(b.osca_id)}">${Pensyon.escapeHtml(b.osca_id)}</button></td><td>${Pensyon.escapeHtml(b.full_name)}</td><td>${Pensyon.escapeHtml(b.contact_no || "—")}</td></tr>`).join("");
+      listBox.innerHTML = `<div class="table-wrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>OSCA ID</th><th>Name</th><th>Mobile</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    } catch (err) {
+      Pensyon.message(listBox, err.message, "error");
+    }
+  }
+  document.getElementById("reloadUnclaimed").addEventListener("click", loadUnclaimed);
+  listBox.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-osca]");
+    const input = document.getElementById("osca");
+    if (btn && input) { input.value = btn.dataset.osca; input.focus(); }
+  });
+  loadUnclaimed();
+
+  const form = document.getElementById("claimForm");
+  if (!form) return;
+  const repField = document.getElementById("repField");
+  form.addEventListener("change", () => { repField.hidden = form.claimant_type.value !== "representative"; });
+  const result = document.getElementById("claimResult");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const claim = await Pensyon.api("POST", "/api/claims", {
+        schedule_id: scheduleId, osca_id: form.osca_id.value.trim(),
+        claimant_type: form.claimant_type.value, representative_name: form.representative_name.value,
+        remarks: form.remarks.value,
+      });
+      Pensyon.message(result, `Released ₱${claim.amount.toLocaleString()} to ${claim.beneficiary_name} (${claim.osca_id}). Claim #${claim.id}.`, "success");
+      form.reset(); repField.hidden = true;
+      loadUnclaimed();
+      setTimeout(() => location.reload(), 1600);
+    } catch (err) {
+      Pensyon.message(result, err.message, "error");
+      if (err.field === "representative_name") form.representative_name.focus(); else form.osca_id.focus();
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

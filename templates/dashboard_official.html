@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Barangay {{ barangay_name }}</h1>
+    <p>Social pension payouts{% if period %} · {{ period }}{% endif %}</p>
+  </div>
+  <a class="btn" href="{{ url_for('pages.beneficiaries') }}">Our seniors</a>
+</div>
+
+{% if row %}
+<section class="kpis" aria-label="This quarter">
+  <div class="kpi"><div class="label">Eligible seniors</div><div class="value">{{ row.eligible }}</div></div>
+  <div class="kpi"><div class="label">Claimed</div><div class="value">{{ row.claimed }}</div>
+    <div class="meter" role="img" aria-label="{{ row.claim_rate }} percent claimed"><span style="width: {{ row.claim_rate }}%"></span></div></div>
+  <div class="kpi"><div class="label">Not yet claimed</div><div class="value">{{ row.unclaimed }}</div>
+    <div class="note">{{ row.unreleased_amount|peso }} to release</div></div>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Our payout schedules</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Period</th><th>Date</th><th>Venue</th><th>Status</th><th class="num">Claimed</th><th></th></tr></thead>
+      <tbody>
+      {% for s in schedules %}
+        <tr>
+          <td>{{ s.period }}</td>
+          <td>{{ s.payout_date|nice_date }}{% if s.moved_reason %}<br><small>moved: {{ s.moved_reason }}</small>{% endif %}</td>
+          <td>{{ s.venue }}</td>
+          <td>{{ badge(s.status) }}</td>
+          <td class="num">{{ s.claimed_count }}</td>
+          <td><a class="btn btn-sm {{ 'btn-primary' if s.status == 'open' else '' }}" href="{{ url_for('pages.schedule_detail', schedule_id=s.id) }}">{{ 'Release' if s.status == 'open' else 'View' }}</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No schedules yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

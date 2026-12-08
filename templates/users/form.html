@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select, form_error, csrf %}
+{% block title %}{{ 'Edit' if record else 'New' }} account{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Edit ' ~ record.username if record else 'New account' }}</h1>
+    <p>Passwords need at least 8 characters with letters and numbers. They are stored hashed.</p>
+  </div>
+</div>
+<div class="card">
+  {{ form_error(errors) }}
+  <form class="form" method="post" novalidate id="userForm">
+    {{ csrf() }}
+    <div class="form-grid">
+      {{ select('role', 'Role', [('staff', 'MSWDO staff'), ('official', 'Barangay official'), ('beneficiary', 'Senior citizen (beneficiary)')], form, errors, required=true) }}
+      {{ field('username', 'Username', form, errors, required=true, hint='lowercase, e.g. brgy.baay or juan.cruz', attrs='autocomplete="off" autocapitalize="none"') }}
+      {{ field('full_name', 'Full name', form, errors, required=true) }}
+      {{ field('email', 'Email', form, errors, type='email') }}
+      {{ field('password', 'New password' if record else 'Password', {}, errors, type='password', required=not record,
+               hint='Leave blank to keep the current password' if record else '', attrs='autocomplete="new-password"') }}
+    </div>
+    <div class="form-grid" data-role-only="official">
+      {{ select('barangay_code', 'Barangay', barangays.items()|list, form, errors, blank='Choose…') }}
+    </div>
+    <div class="form-grid" data-role-only="beneficiary">
+      {{ field('osca_id', 'OSCA ID of the senior', form, errors, hint='The beneficiary record must exist first') }}
+    </div>
+    <label class="check"><input type="checkbox" name="is_active" value="on" {% if form.get('is_active') not in (false, 'off', 0, '0') %}checked{% endif %}> Account is active</label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn" href="{{ url_for('pages.users') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const role = document.getElementById("f-role");
+  function sync() {
+    document.querySelectorAll("[data-role-only]").forEach((el) => { el.hidden = el.dataset.roleOnly !== role.value; });
+  }
+  role.addEventListener("change", sync);
+  sync();
+})();
+</script>
+{% endblock %}

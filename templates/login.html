@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Pensyon</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<main class="login-page" id="main">
+  <div class="login-card">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span><strong>Pensyon</strong><span class="sub">Senior Citizen Pension Payout Tracker</span></span>
+    </div>
+    <div class="card">
+      <h1 style="font-size:1.4rem">Log in</h1>
+      <p class="muted">MSWDO {{ municipality }}</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for kind, text in messages %}<div class="flash {{ kind }}" role="status">{{ text }}</div>{% endfor %}
+      {% endwith %}
+      {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+      <form class="form" method="post" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" value="{{ username }}" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+      <details class="demo-accounts">
+        <summary>Demo accounts (test data only)</summary>
+        <table>
+          <thead><tr><th>Role</th><th>Username</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>MSWDO staff</td><td><code>staff01</code> … <code>staff20</code></td><td><code>Staff@2026</code></td></tr>
+            <tr><td>Barangay official</td><td><code>brgy.poblacion</code></td><td><code>Brgy@2026</code></td></tr>
+            <tr><td>Senior citizen</td><td><code>lng-00001</code></td><td><code>Senior@2026</code></td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+    <p class="muted" style="text-align:center;margin-top:1rem;font-size:.85rem">
+      <a href="{{ url_for('pages.architecture') }}">System architecture</a> ·
+      <a href="{{ url_for('pages.compare') }}">AI slop vs. engineered</a>
+    </p>
+  </div>
+</main>
+</body>
+</html>
