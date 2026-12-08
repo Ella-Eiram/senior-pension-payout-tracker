@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select, form_error, csrf %}
+{% block title %}Edit schedule{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Edit schedule · {{ s.barangay_name }} {{ s.period }}</h1>
+    <p>If the date you pick is a weekend or holiday, it moves to the next working day.</p>
+  </div>
+</div>
+<div class="card">
+  {{ form_error(errors) }}
+  {% if s.claimed_count %}<p class="callout">{{ s.claimed_count }} claims were already released, so the barangay, period and amount are locked.</p>{% endif %}
+  <form class="form" method="post" novalidate>
+    {{ csrf() }}
+    {% if s.claimed_count %}
+      <input type="hidden" name="barangay_code" value="{{ s.barangay_code }}">
+      <input type="hidden" name="period" value="{{ s.period }}">
+      <input type="hidden" name="amount" value="{{ s.amount }}">
+    {% endif %}
+    <div class="form-grid">
+      {% if not s.claimed_count %}
+      {{ select('barangay_code', 'Barangay', barangays.items()|list, form, errors, required=true) }}
+      {{ field('period', 'Period', form, errors, required=true, hint='e.g. 2026-Q4') }}
+      {{ field('amount', 'Amount per senior (PHP)', form, errors, type='number', required=true, attrs='min="1"') }}
+      {% endif %}
+      {{ field('payout_date', 'Payout date', form, errors, type='date', required=true) }}
+      {{ field('venue', 'Venue', form, errors, required=true) }}
+      {{ select('status', 'Status', [('scheduled', 'Scheduled'), ('open', 'Open (releasing today)'), ('closed', 'Closed')], form, errors, required=true) }}
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Save</button>
+      <a class="btn" href="{{ url_for('pages.schedule_detail', schedule_id=s.id) }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

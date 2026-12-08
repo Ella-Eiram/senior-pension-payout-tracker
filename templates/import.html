@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Import masterlist{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Import a barangay masterlist</h1>
+    <p>Upload a CSV from a barangay. It goes through the pipeline: acquire, validate, clean, process, store, serve.</p>
+  </div>
+</div>
+<div class="grid grid-3">
+  <section class="card">
+    <form class="form" method="post" enctype="multipart/form-data">
+      {{ csrf() }}
+      <div class="field">
+        <label for="file">CSV file (UTF-8, up to 2 MB)</label>
+        <input id="file" name="file" type="file" accept=".csv,text/csv" required>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Run import</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Expected columns</h2>
+    <p class="mono" style="font-size:.85rem;word-break:break-word">osca_id, last_name, first_name, middle_name, sex, birthdate, barangay, address, contact_no, monthly_income, has_other_pension</p>
+    <ul style="padding-left:1.1rem;font-size:.92rem">
+      <li>Dates like 1950-03-14, 03/14/1950 or March 14, 1950 are accepted.</li>
+      <li>Barangay can be the name or PSGC code.</li>
+      <li>Existing OSCA IDs are updated, not duplicated.</li>
+      <li>Bad rows are rejected with a reason; good rows still save.</li>
+    </ul>
+    <a class="btn btn-sm" href="{{ url_for('pages.sample_csv') }}">Download a sample file</a>
+  </section>
+</div>
+{% endblock %}

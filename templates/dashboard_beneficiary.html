@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}My pension{% endblock %}
+{% block content %}
+{% if not me %}
+<div class="card"><h1>My pension</h1><p>Your account is not linked to a beneficiary record. Please visit the MSWDO.</p></div>
+{% else %}
+<div class="page-head">
+  <div>
+    <h1>Magandang araw, {{ me.first_name }}!</h1>
+    <p>OSCA ID {{ me.osca_id }} · Barangay {{ me.barangay_name }}</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card" aria-labelledby="next-title">
+    <h2 id="next-title">Your next payout</h2>
+    {% if me.status != 'eligible' %}
+      <p>{{ badge(me.status) }}</p>
+      <p>You are not on the payout list right now{% if me.status_reason %}: {{ me.status_reason }}{% endif %}.
+        Please visit the MSWDO office if this is wrong.</p>
+    {% elif next_payout %}
+      <p class="big-date">{{ next_payout.payout_date|nice_date }}</p>
+      <dl class="facts">
+        <dt>Where</dt><dd>{{ next_payout.venue }}</dd>
+        <dt>Amount</dt><dd>{{ next_payout.amount|peso }} ({{ next_payout.period }})</dd>
+        <dt>Status</dt><dd>{{ badge(next_payout.status) }}</dd>
+      </dl>
+      {% if next_payout.moved_reason %}<p class="callout" style="margin-top:1rem">The date was moved because {{ next_payout.moved_reason }}.</p>{% endif %}
+      <p class="muted" style="margin-top:1rem">Bring your OSCA ID. If someone will claim for you, give them an authorization letter and a valid ID.</p>
+    {% else %}
+      <p>No upcoming payout yet. You have claimed every scheduled payout.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="me-title">
+    <h2 id="me-title">My record</h2>
+    <dl class="facts">
+      <dt>Name</dt><dd>{{ me.first_name }} {{ me.middle_name }} {{ me.last_name }}</dd>
+      <dt>Age</dt><dd>{{ me.age }}</dd>
+      <dt>Address</dt><dd>{{ me.address }}</dd>
+      <dt>Contact</dt><dd>{{ me.contact_no or '—' }}</dd>
+      <dt>Eligibility</dt><dd>{{ badge(me.status) }}</dd>
+    </dl>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="hist-title" style="margin-top:1rem">
+  <h2 id="hist-title">My claim history</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Period</th><th>Claimed on</th><th class="num">Amount</th><th>Received by</th></tr></thead>
+      <tbody>
+      {% for c in claims %}
+        <tr><td>{{ c.period }}</td><td>{{ c.claimed_at|nice_date }}</td><td class="num">{{ c.amount|peso }}</td>
+          <td>{{ 'Myself' if c.claimant_type == 'self' else 'Representative: ' ~ c.representative_name }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No claims yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Payout dashboard</h1>
+    <p>{{ today.strftime('%A, %B %d, %Y') }}{% if period %} · current period <strong>{{ period }}</strong>{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('pages.import_csv') }}">Import masterlist</a>
+    <a class="btn btn-primary" href="{{ url_for('pages.schedules') }}">Release payouts</a>
+  </div>
+</div>
+
+{% set t = summary.totals if summary else None %}
+<section class="kpis" aria-label="Key numbers">
+  <div class="kpi">
+    <div class="label">Eligible seniors</div>
+    <div class="value">{{ counts.get('eligible', 0) }}</div>
+    <div class="note">{{ counts.get('ineligible', 0) }} not eligible · {{ counts.get('inactive', 0) }} inactive</div>
+  </div>
+  {% if t %}
+  <div class="kpi">
+    <div class="label">Claimed in {{ summary.period }}</div>
+    <div class="value">{{ t.claimed }} <small style="font-size:1rem">/ {{ t.eligible }}</small></div>
+    <div class="meter" role="img" aria-label="{{ t.claim_rate }} percent claimed"><span style="width: {{ t.claim_rate }}%"></span></div>
+  </div>
+  <div class="kpi">
+    <div class="label">Released</div>
+    <div class="value">{{ t.released|peso }}</div>
+    <div class="note">{{ pension_amount|peso }} per senior per quarter</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Still unclaimed</div>
+    <div class="value">{{ t.unclaimed }}</div>
+    <div class="note">{{ t.unreleased_amount|peso }} waiting</div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="grid grid-3">
+  <section class="card" aria-labelledby="chart-title">
+    <div class="card-head">
+      <h2 id="chart-title">Claim rate by barangay</h2>
+      <a href="{{ url_for('pages.reports') }}">Full report</a>
+    </div>
+    <div class="chart-box"><canvas id="rateChart" role="img" aria-label="Bar chart of claim rate per barangay"></canvas></div>
+    <p id="chartStatus" class="loading">Loading chart…</p>
+    {% if summary and summary.stats.lowest %}
+    <p class="muted" style="margin:0">{{ summary.stats.due_barangays }} barangays have had their payout day
+      ({{ summary.stats.upcoming_barangays }} still upcoming). Average claim rate {{ summary.stats.mean_rate }}%
+      (std. dev. {{ summary.stats.std_rate }} points). Lowest: {{ summary.stats.lowest }} at {{ summary.stats.lowest_rate }}%.</p>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Next payout days</h2>
+      {% if upcoming %}
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:.6rem">
+        {% for s in upcoming %}
+        <li><a href="{{ url_for('pages.schedule_detail', schedule_id=s.id) }}"><strong>{{ s.barangay }}</strong></a>
+          {{ badge(s.status) }}<br><small>{{ s.payout_date|nice_date }} · {{ s.venue }}</small></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">No upcoming payouts.</p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>Last import</h2>
+      {% if last_run %}
+      <p style="margin:0">{{ badge(last_run.status) }} <strong>{{ last_run.source }}</strong><br>
+        <small>{{ last_run.records_out }} saved · {{ last_run.rejected }} rejected · {{ last_run.started_at|replace('T', ' ') }}</small></p>
+      <p style="margin:.5rem 0 0"><a href="{{ url_for('pages.pipeline') }}">See each pipeline stage</a></p>
+      {% else %}<p class="muted">No import yet.</p>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+(async function () {
+  const status = document.getElementById("chartStatus");
+  try {
+    const data = await Pensyon.api("GET", "/api/reports/summary{% if period %}?period={{ period }}{% endif %}");
+    if (!window.Chart) throw new Error("Chart library did not load (offline?). The report table still works.");
+    // only barangays whose payout day has come; lowest claim rate first (they need follow-up)
+    const rows = data.rows.filter((r) => r.due && r.eligible > 0).sort((a, b) => a.claim_rate - b.claim_rate);
+    if (!rows.length) { status.textContent = "No payout day has started yet this period."; return; }
+    const css = getComputedStyle(document.documentElement);
+    const brand = css.getPropertyValue("--brand").trim();
+    const ink = css.getPropertyValue("--ink-2").trim();
+    const line = css.getPropertyValue("--line").trim();
+    new Chart(document.getElementById("rateChart"), {
+      type: "bar",
+      data: { labels: rows.map((r) => r.barangay), datasets: [{ label: "Claim rate (%)", data: rows.map((r) => r.claim_rate), backgroundColor: brand, borderRadius: 4 }] },
+      options: {
+        indexAxis: "y", maintainAspectRatio: false, animation: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.raw}% claimed (${rows[c.dataIndex].claimed}/${rows[c.dataIndex].eligible})` } } },
+        scales: { x: { min: 0, max: 100, ticks: { color: ink, callback: (v) => v + "%" }, grid: { color: line } },
+                  y: { ticks: { color: ink, autoSkip: false, font: { size: 11 } }, grid: { display: false } } }
+      }
+    });
+    document.querySelector(".chart-box").style.height = Math.max(320, rows.length * 18) + "px";
+    status.remove();
+  } catch (err) {
+    status.textContent = err.message;
+    status.className = "flash error";
+  }
+})();
+</script>
+{% endblock %}

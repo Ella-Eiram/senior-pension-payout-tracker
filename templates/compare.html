@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}AI slop vs. engineered{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>AI slop vs. engineered</h1>
+    <p>Same screen and same feature: first as an AI tool produced it from one short prompt, then as we designed, reviewed and tested it.</p>
+  </div>
+</div>
+
+<section class="card" aria-labelledby="ui-title">
+  <h2 id="ui-title">Main screen (desktop, 1280 px)</h2>
+  <div class="compare-grid">
+    <figure><img src="{{ url_for('static', filename='img/compare/slop-desktop.png') }}" alt="AI slop dashboard: purple gradient, fake totals, buttons that do nothing" loading="lazy">
+      <figcaption><strong>Before (AI slop).</strong> Prompt: "make a dashboard html page for a senior citizen pension tracker". Source: <code>ai_slop/slop_dashboard.html</code></figcaption></figure>
+    <figure><img src="{{ url_for('static', filename='img/compare/engineered-desktop.png') }}" alt="Engineered dashboard: real totals, claim rate chart, next payout days" loading="lazy">
+      <figcaption><strong>After (engineered).</strong> Real data from the REST API, task-first layout for MSWDO staff.</figcaption></figure>
+  </div>
+  <h2 style="margin-top:1.5rem">Phone (390 px)</h2>
+  <div class="compare-grid">
+    <figure><img src="{{ url_for('static', filename='img/compare/slop-mobile.png') }}" alt="AI slop on a phone: content cut off, sideways scrolling" loading="lazy">
+      <figcaption>Fixed 1200 px widths: the page scrolls sideways and the table is cut off.</figcaption></figure>
+    <figure><img src="{{ url_for('static', filename='img/compare/engineered-mobile.png') }}" alt="Engineered dashboard on a phone: stacked cards, scrollable navigation" loading="lazy">
+      <figcaption>Cards stack, navigation scrolls, tables scroll inside their own box.</figcaption></figure>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="table-title">
+  <h2 id="table-title">Comparison</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Aspect</th><th>AI slop</th><th>Engineered (this system)</th></tr></thead>
+      <tbody>
+        <tr><td>Code structure</td><td>One function does SQL, rules and output; hard-coded period <code>'2026-Q4'</code></td><td><code>ClaimService</code> in <code>services/claims.py</code>; models, services, routes and pipeline in separate packages</td></tr>
+        <tr><td>Readability</td><td><code>c[1] == b[0]</code>, <code>if claimed == False</code></td><td>Named columns, small functions, docstrings that say why</td></tr>
+        <tr><td>Validation</td><td>None: any amount, any senior, any schedule</td><td>Schedule must be open, senior eligible and in the same barangay, representative name required</td></tr>
+        <tr><td>Error handling</td><td>Raw <code>sqlite3.IntegrityError</code> crashes the request</td><td>Custom exceptions (<code>DuplicateClaimError</code>, 409) with a message the clerk can act on</td></tr>
+        <tr><td>Security</td><td>SQL built with f-strings (injection); amount trusted from the browser</td><td><code>?</code> placeholders everywhere; amount read from the schedule; CSRF tokens; hashed passwords; role checks</td></tr>
+        <tr><td>Accessibility</td><td>Light grey text on purple (fails contrast); inputs with no labels</td><td>AA contrast in light and dark mode, labels, focus outlines, live regions for results, skip link</td></tr>
+        <tr><td>Responsiveness</td><td>Fixed 1200 px widths</td><td>Fluid grid; works at 360 px</td></tr>
+        <tr><td>Performance</td><td><code>get_unclaimed</code> reads every claim once per senior (N×M queries)</td><td>One <code>NOT EXISTS</code> query with an index on <code>claims.schedule_id</code></td></tr>
+        <tr><td>Tests</td><td>None. Fails 6 of 7 shared claim tests</td><td>Passes all 7 shared claim tests plus the full <code>tests/</code> suite</td></tr>
+        <tr><td>Documentation</td><td>Comments restate the code (<code># insert the claim</code>)</td><td>README, endpoint table, pipeline diagram, architecture page</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="proof-title">
+  <h2 id="proof-title">Proof with tests</h2>
+  <p>The same seven tests run against both versions: <code>python -m unittest ai_slop.test_compare -v</code></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Shared test</th><th>AI slop</th><th>Engineered</th></tr></thead>
+      <tbody>
+        <tr><td>Records a valid claim</td><td><span class="badge done">pass</span></td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Blocks a duplicate claim with a clear error</td><td><span class="badge failed">error</span> crashes with IntegrityError</td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Refuses a closed schedule</td><td><span class="badge failed">error</span></td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Refuses an ineligible senior</td><td><span class="badge failed">fail</span> pays them</td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Refuses a senior from another barangay</td><td><span class="badge failed">fail</span> pays them</td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Amount comes from the schedule, not the caller</td><td><span class="badge failed">fail</span> records ₱999,999</td><td><span class="badge done">pass</span></td></tr>
+        <tr><td>Rejects SQL injection text</td><td><span class="badge failed">error</span> SQL runs the text</td><td><span class="badge done">pass</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

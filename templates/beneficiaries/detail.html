@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf %}
+{% block title %}{{ b.full_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ b.first_name }} {{ b.middle_name }} {{ b.last_name }}</h1>
+    <p>OSCA ID <span class="mono">{{ b.osca_id }}</span> · {{ b.age }} years old · {{ badge(b.status) }}</p>
+  </div>
+  {% if current_user.can_manage_records() %}
+  <div class="actions">
+    <a class="btn" href="{{ url_for('pages.beneficiary_edit', beneficiary_id=b.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('pages.beneficiary_delete', beneficiary_id=b.id) }}"
+          data-confirm="Delete {{ b.full_name }}? This cannot be undone.">
+      {{ csrf() }}<button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if b.status_reason %}<p class="callout">{{ b.status|capitalize }}: {{ b.status_reason }}</p>{% endif %}
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Details</h2>
+    <dl class="facts">
+      <dt>Sex</dt><dd>{{ 'Male' if b.sex == 'M' else 'Female' }}</dd>
+      <dt>Birthdate</dt><dd>{{ b.birthdate|nice_date }}</dd>
+      <dt>Barangay</dt><dd>{{ b.barangay_name }}</dd>
+      <dt>Address</dt><dd>{{ b.address or '—' }}</dd>
+      <dt>Mobile</dt><dd>{{ b.contact_no or '—' }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Means test</h2>
+    <dl class="facts">
+      <dt>Monthly income</dt><dd>{{ b.monthly_income|peso }}</dd>
+      <dt>Other pension</dt><dd>{{ 'Yes' if b.has_other_pension else 'No' }}</dd>
+      <dt>Registered</dt><dd>{{ b.registered_at|nice_date }}</dd>
+      <dt>Login account</dt><dd>{{ account or 'None' }}</dd>
+    </dl>
+  </section>
+</div>
+
+<section class="card" style="margin-top:1rem">
+  <h2>Claim history</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Period</th><th>Claimed on</th><th class="num">Amount</th><th>Claimant</th><th>Released by</th></tr></thead>
+      <tbody>
+      {% for c in claims %}
+        <tr><td>{{ c.period }}</td><td>{{ c.claimed_at|replace('T', ' ') }}</td><td class="num">{{ c.amount|peso }}</td>
+          <td>{{ 'Self' if c.claimant_type == 'self' else 'Rep: ' ~ c.representative_name }}</td><td>{{ c.released_by_name or '—' }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No claims yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

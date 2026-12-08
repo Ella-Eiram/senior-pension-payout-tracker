@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, select, form_error, csrf %}
+{% block title %}Plan a quarter{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Plan a quarter's payouts</h1>
+    <p>Creates one payout day for every barangay that has none yet for the period.</p>
+  </div>
+</div>
+<div class="grid grid-3">
+  <div class="card">
+    {{ form_error(errors) }}
+    <form class="form" method="post" novalidate>
+      {{ csrf() }}
+      <div class="form-grid">
+        {{ field('period', 'Period', form, errors, required=true, hint='e.g. 2027-Q2', attrs='placeholder="2027-Q2" pattern="\\d{4}-Q[1-4]"') }}
+        {{ field('start_date', 'First payout day', form, errors, type='date', required=true) }}
+        {{ field('per_day', 'Barangays per day', form, errors, type='number', attrs='min="1" max="10"') }}
+        {{ field('amount', 'Amount per senior (PHP)', form, errors, type='number', hint='Monthly pension × 3 months', attrs='min="1"') }}
+      </div>
+      {{ field('venue', 'Venue', form, errors, hint='{barangay} is replaced with each barangay name') }}
+      {{ select('status', 'Status', [('scheduled', 'Scheduled'), ('open', 'Open')], form, errors) }}
+      <div class="actions"><button class="btn btn-primary" type="submit">Create schedules</button>
+        <a class="btn" href="{{ url_for('pages.schedules') }}">Cancel</a></div>
+    </form>
+  </div>
+  <section class="card" aria-labelledby="hol-title">
+    <h2 id="hol-title">PH holidays</h2>
+    <p class="muted" style="font-size:.88rem">From the Nager.Date API (cached). Payouts skip these days.</p>
+    <div class="field"><label for="holYear">Year</label>
+      <select id="holYear">{% for y in range(today.year, today.year + 2) %}<option>{{ y }}</option>{% endfor %}</select></div>
+    <div id="holidays" aria-live="polite"><p class="loading">Loading…</p></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const box = document.getElementById("holidays");
+  const year = document.getElementById("holYear");
+  async function load() {
+    box.innerHTML = '<p class="loading">Loading…</p>';
+    try {
+      const data = await Pensyon.api("GET", `/api/holidays/${year.value}`);
+      const note = data.source === "fallback" ? '<p class="flash info">Holiday API unreachable: showing the built-in list of fixed holidays.</p>' : "";
+      box.innerHTML = note + '<ul style="padding-left:1.1rem;margin:.5rem 0 0">' + data.items.map((h) =>
+        `<li><strong>${Pensyon.escapeHtml(h.date)}</strong> ${Pensyon.escapeHtml(h.name)}</li>`).join("") + "</ul>";
+    } catch (err) {
+      Pensyon.message(box, "Could not load holidays: " + err.message, "error");
+    }
+  }
+  year.addEventListener("change", load);
+  load();
+})();
+</script>
+{% endblock %}
