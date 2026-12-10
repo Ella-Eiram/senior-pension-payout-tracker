@@ -4,7 +4,7 @@
 
 Tracks the quarterly social pension payout for indigent senior citizens of Lingayen, Pangasinan: beneficiary records with eligibility checks, payout schedules per barangay, claim recording with duplicate-claim blocking, unclaimed lists and a payout summary report.
 
-**Live URL:** `https://<your-service>.onrender.com` (put the real URL here, in the repo's About box and in the sign-up sheet)
+**Live URL:** https://senior-pension-payout-tracker.onrender.com
 **Case study:** CS-28 · ELEC4-A Group 6 · Pangasinan State University · SY 2026-2027
 
 ---
