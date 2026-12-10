@@ -98,11 +98,11 @@
       options: {
         indexAxis: "y", maintainAspectRatio: false, animation: false,
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.raw}% claimed (${rows[c.dataIndex].claimed}/${rows[c.dataIndex].eligible})` } } },
-        scales: { x: { min: 0, max: 100, ticks: { color: ink, callback: (v) => v + "%" }, grid: { color: line } },
-                  y: { ticks: { color: ink, autoSkip: false, font: { size: 11 } }, grid: { display: false } } }
+        scales: { x: { min: 0, max: 100, ticks: { color: ink, font: { size: 14 }, callback: (v) => v + "%" }, grid: { color: line } },
+                  y: { ticks: { color: ink, autoSkip: false, font: { size: 14 } }, grid: { display: false } } }
       }
     });
-    document.querySelector(".chart-box").style.height = Math.max(320, rows.length * 18) + "px";
+    document.querySelector(".chart-box").style.height = Math.max(320, rows.length * 28) + "px";
     status.remove();
   } catch (err) {
     status.textContent = err.message;

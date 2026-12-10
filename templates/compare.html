@@ -36,8 +36,8 @@
         <tr><td>Validation</td><td>None: any amount, any senior, any schedule</td><td>Schedule must be open, senior eligible and in the same barangay, representative name required</td></tr>
         <tr><td>Error handling</td><td>Raw <code>sqlite3.IntegrityError</code> crashes the request</td><td>Custom exceptions (<code>DuplicateClaimError</code>, 409) with a message the clerk can act on</td></tr>
         <tr><td>Security</td><td>SQL built with f-strings (injection); amount trusted from the browser</td><td><code>?</code> placeholders everywhere; amount read from the schedule; CSRF tokens; hashed passwords; role checks</td></tr>
-        <tr><td>Accessibility</td><td>Light grey text on purple (fails contrast); inputs with no labels</td><td>AA contrast in light and dark mode, labels, focus outlines, live regions for results, skip link</td></tr>
-        <tr><td>Responsiveness</td><td>Fixed 1200 px widths</td><td>Fluid grid; works at 360 px</td></tr>
+        <tr><td>Accessibility</td><td>Light grey text on purple (fails contrast); inputs with no labels</td><td>One light theme with high contrast and 18 px text for older readers, labels, large buttons, focus outlines, live regions, skip link</td></tr>
+        <tr><td>Responsiveness</td><td>Fixed 1200 px widths</td><td>Fluid layout; works at 360 px</td></tr>
         <tr><td>Performance</td><td><code>get_unclaimed</code> reads every claim once per senior (N×M queries)</td><td>One <code>NOT EXISTS</code> query with an index on <code>claims.schedule_id</code></td></tr>
         <tr><td>Tests</td><td>None. Fails 6 of 7 shared claim tests</td><td>Passes all 7 shared claim tests plus the full <code>tests/</code> suite</td></tr>
         <tr><td>Documentation</td><td>Comments restate the code (<code># insert the claim</code>)</td><td>README, endpoint table, pipeline diagram, architecture page</td></tr>

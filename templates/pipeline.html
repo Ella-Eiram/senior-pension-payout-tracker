@@ -88,8 +88,8 @@ flowchart LR
 <script src="{{ url_for('static', filename='vendor/mermaid.min.js') }}"></script>
 <script>
   if (window.mermaid) {
-    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "neutral", securityLevel: "strict" });
+    mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict",
+                         themeVariables: { fontSize: "16px" } });
   }
 </script>
 {% endblock %}

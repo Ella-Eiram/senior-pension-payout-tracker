@@ -38,7 +38,7 @@ Tracks the quarterly social pension payout for indigent senior citizens of Linga
 | Payout summary report per quarter with CSV download and print | ![report](docs/screenshots/06-report.png) |
 | CSV import through the pipeline; Pipeline page with each stage and rejected rows | ![pipeline](docs/screenshots/07-pipeline.png) |
 | Senior's own page: next payout, record, claim history | ![senior](docs/screenshots/09-senior-dashboard.png) |
-| Barangay official view (dark mode) | ![official](docs/screenshots/11-official-dark.png) |
+| Barangay official view | ![official](docs/screenshots/11-official-dark.png) |
 
 ## 4. Tech stack
 
