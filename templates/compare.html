@@ -11,13 +11,13 @@
 <section class="card" aria-labelledby="ui-title">
   <h2 id="ui-title">Main screen (desktop, 1280 px)</h2>
   <div class="compare-grid">
-    <figure><img src="{{ url_for('static', filename='img/compare/slop-desktop.png') }}" alt="AI slop dashboard: purple gradient, fake totals, buttons that do nothing" loading="lazy">
-      <figcaption><strong>Before (AI slop).</strong> Prompt: "make a dashboard html page for a senior citizen pension tracker". Source: <code>ai_slop/slop_dashboard.html</code></figcaption></figure>
+    <figure><img src="{{ url_for('static', filename='img/compare/slop-desktop.png') }}" alt="AI slop Pensyon dashboard: fake totals, sample names, buttons that do nothing" loading="lazy">
+      <figcaption><strong>Before (AI slop).</strong> Prompt: "make a dashboard html page for Pensyon, a senior citizen pension tracker, white and green, use our logo". Source: <code>ai_slop/slop_dashboard.html</code></figcaption></figure>
     <figure><img src="{{ url_for('static', filename='img/compare/engineered-desktop.png') }}" alt="Engineered dashboard: real totals, claim rate chart, next payout days" loading="lazy">
       <figcaption><strong>After (engineered).</strong> Real data from the REST API, task-first layout for MSWDO staff.</figcaption></figure>
   </div>
   <h2 style="margin-top:1.5rem">Phone (390 px)</h2>
-  <div class="compare-grid">
+  <div class="compare-grid phone">
     <figure><img src="{{ url_for('static', filename='img/compare/slop-mobile.png') }}" alt="AI slop on a phone: content cut off, sideways scrolling" loading="lazy">
       <figcaption>Fixed 1200 px widths: the page scrolls sideways and the table is cut off.</figcaption></figure>
     <figure><img src="{{ url_for('static', filename='img/compare/engineered-mobile.png') }}" alt="Engineered dashboard on a phone: stacked cards, scrollable navigation" loading="lazy">
@@ -36,7 +36,7 @@
         <tr><td>Validation</td><td>None: any amount, any senior, any schedule</td><td>Schedule must be open, senior eligible and in the same barangay, representative name required</td></tr>
         <tr><td>Error handling</td><td>Raw <code>sqlite3.IntegrityError</code> crashes the request</td><td>Custom exceptions (<code>DuplicateClaimError</code>, 409) with a message the clerk can act on</td></tr>
         <tr><td>Security</td><td>SQL built with f-strings (injection); amount trusted from the browser</td><td><code>?</code> placeholders everywhere; amount read from the schedule; CSRF tokens; hashed passwords; role checks</td></tr>
-        <tr><td>Accessibility</td><td>Light grey text on purple (fails contrast); inputs with no labels</td><td>One light theme with high contrast and 18 px text for older readers, labels, large buttons, focus outlines, live regions, skip link</td></tr>
+        <tr><td>Accessibility</td><td>Inputs with no labels; buttons that do nothing; no focus outlines</td><td>One light theme with high contrast and 18 px text for older readers, labels, large buttons, focus outlines, live regions, skip link</td></tr>
         <tr><td>Responsiveness</td><td>Fixed 1200 px widths</td><td>Fluid layout; works at 360 px</td></tr>
         <tr><td>Performance</td><td><code>get_unclaimed</code> reads every claim once per senior (N×M queries)</td><td>One <code>NOT EXISTS</code> query with an index on <code>claims.schedule_id</code></td></tr>
         <tr><td>Tests</td><td>None. Fails 6 of 7 shared claim tests</td><td>Passes all 7 shared claim tests plus the full <code>tests/</code> suite</td></tr>
