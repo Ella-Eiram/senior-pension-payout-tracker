@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Pensyon{% endblock %} · Pensyon</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f5c4d'/><text x='16' y='23' font-size='19' text-anchor='middle' fill='white' font-family='Georgia'>P</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -19,7 +19,7 @@
 <div class="shell">
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('pages.dashboard') }}">
-      <span class="brand-mark" aria-hidden="true">P</span>
+      <img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44">
       <span><strong>Pensyon</strong><span class="sub">MSWDO {{ municipality }}</span></span>
     </a>
     <nav aria-label="Main">

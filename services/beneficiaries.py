@@ -12,7 +12,20 @@ from pipeline.validate import barangay_lookup, validate_row
 from services.eligibility import build_checker
 
 EDITABLE = ("osca_id", "last_name", "first_name", "middle_name", "sex", "birthdate",
-            "barangay_code", "address", "contact_no", "monthly_income", "has_other_pension")
+            "barangay_code", "address", "contact_no", "monthly_income", "has_other_pension",
+            "payout_method", "payout_provider", "payout_account")
+METHOD_LABELS = {"cash": "Cash at payout venue", "ewallet": "E-wallet", "bank": "Bank transfer"}
+
+
+def payout_label(data: dict) -> str:
+    """'GCash 0917•••4567', 'LANDBANK ••••6789' or 'Cash at payout venue'."""
+    method = data.get("payout_method") or "cash"
+    account = data.get("payout_account") or ""
+    if method == "cash" or not account:
+        return METHOD_LABELS["cash"]
+    if method == "ewallet":
+        return f"{data.get('payout_provider')} {account[:4]}•••{account[-4:]}"
+    return f"{data.get('payout_provider')} ••••{account[-4:]}"
 LIST_SQL = ("SELECT bf.*, b.name AS barangay_name FROM beneficiaries bf "
             "JOIN barangays b ON b.code = bf.barangay_code")
 
@@ -25,6 +38,7 @@ def _with_age(row) -> dict:
     data = dict(row)
     data["age"] = to_age(data["birthdate"])
     data["has_other_pension"] = bool(data["has_other_pension"])
+    data["payout_label"] = payout_label(data)
     data["full_name"] = f"{data['last_name']}, {data['first_name']}" + (
         f" {data['middle_name'][0]}." if data.get("middle_name") else "")
     return data
@@ -74,7 +88,7 @@ def validate_input(conn, data: dict) -> dict:
     lookup = barangay_lookup(barangays)
     row = {k: data.get(k, "") for k in EDITABLE}
     row["barangay"] = data.get("barangay_code") or data.get("barangay") or ""
-    for key in ("has_other_pension", "monthly_income"):
+    for key in ("has_other_pension", "monthly_income", "payout_method", "payout_provider", "payout_account"):
         if isinstance(row[key], bool):
             row[key] = "yes" if row[key] else "no"
         elif row[key] is None:
@@ -112,11 +126,13 @@ def create_beneficiary(conn, config, data: dict) -> dict:
     cur = conn.execute(
         "INSERT INTO beneficiaries (osca_id, last_name, first_name, middle_name, sex, birthdate, "
         "barangay_code, address, contact_no, monthly_income, has_other_pension, status, status_reason, "
-        "registered_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "payout_method, payout_provider, payout_account, registered_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (record["osca_id"], record["last_name"], record["first_name"], record["middle_name"],
          record["sex"], record["birthdate"], record["barangay_code"], record["address"],
          record["contact_no"], record["monthly_income"], int(record["has_other_pension"]),
-         person.status, person.status_reason, now, now))
+         person.status, person.status_reason, record["payout_method"], record["payout_provider"],
+         record["payout_account"], now, now))
     conn.commit()
     return get_beneficiary(conn, cur.lastrowid)
 
@@ -140,12 +156,13 @@ def update_beneficiary(conn, config, beneficiary_id: int, data: dict) -> dict:
     conn.execute(
         "UPDATE beneficiaries SET osca_id = ?, last_name = ?, first_name = ?, middle_name = ?, sex = ?, "
         "birthdate = ?, barangay_code = ?, address = ?, contact_no = ?, monthly_income = ?, "
-        "has_other_pension = ?, status = ?, status_reason = ?, updated_at = ? WHERE id = ?",
+        "has_other_pension = ?, status = ?, status_reason = ?, payout_method = ?, payout_provider = ?, "
+        "payout_account = ?, updated_at = ? WHERE id = ?",
         (record["osca_id"], record["last_name"], record["first_name"], record["middle_name"],
          record["sex"], record["birthdate"], record["barangay_code"], record["address"],
          record["contact_no"], record["monthly_income"], int(record["has_other_pension"]),
-         person.status, person.status_reason, datetime.now().isoformat(timespec="seconds"),
-         beneficiary_id))
+         person.status, person.status_reason, record["payout_method"], record["payout_provider"],
+         record["payout_account"], datetime.now().isoformat(timespec="seconds"), beneficiary_id))
     conn.commit()
     return get_beneficiary(conn, beneficiary_id)
 

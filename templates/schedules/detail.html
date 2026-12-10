@@ -21,7 +21,7 @@
 
 <div class="grid grid-2">
   <section class="card" aria-labelledby="release-title">
-    <h2 id="release-title">Record a claim</h2>
+    <h2 id="release-title">Release a pension</h2>
     {% if s.status != 'open' %}
       <p class="muted">This payout is <strong>{{ s.status }}</strong>. {% if current_user.can_manage_records() %}Edit the schedule and set it to open to release payouts.{% endif %}</p>
     {% else %}
@@ -30,7 +30,12 @@
         <label for="osca">Beneficiary OSCA ID</label>
         <input id="osca" name="osca_id" required placeholder="LNG-00012" autocomplete="off" aria-describedby="claimResult">
       </div>
-      <fieldset>
+      <p id="payoutInfo" class="callout" hidden></p>
+      <div class="field" id="refField" hidden>
+        <label for="ref" id="refLabel">Reference number of the transfer</label>
+        <input id="ref" name="reference_no" autocomplete="off" maxlength="40">
+      </div>
+      <fieldset id="claimantBox">
         <legend>Who is claiming?</legend>
         <label class="check"><input type="radio" name="claimant_type" value="self" checked> The senior</label>
         <label class="check"><input type="radio" name="claimant_type" value="representative"> Authorized representative</label>
@@ -40,7 +45,7 @@
         </div>
       </fieldset>
       <div class="field"><label for="remarks">Remarks</label><input id="remarks" name="remarks" maxlength="200" placeholder="Optional"></div>
-      <button class="btn btn-primary" type="submit">Release {{ s.amount|peso }}</button>
+      <button class="btn btn-primary" type="submit" id="releaseBtn">Release {{ s.amount|peso }}</button>
     </form>
     <div id="claimResult" class="result" aria-live="polite"></div>
     {% endif %}
@@ -48,7 +53,7 @@
 
   <section class="card" aria-labelledby="unclaimed-title">
     <div class="card-head">
-      <h2 id="unclaimed-title">Not yet claimed <span id="unclaimedCount" class="badge"></span></h2>
+      <h2 id="unclaimed-title">Not yet paid <span id="unclaimedCount" class="badge"></span></h2>
       <button class="btn btn-sm" type="button" id="reloadUnclaimed">Refresh</button>
     </div>
     <div id="unclaimedList"><p class="loading">Loading…</p></div>
@@ -59,12 +64,12 @@
   <h2>Released ({{ claims|length }})</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Time</th><th>OSCA ID</th><th>Name</th><th>Claimant</th><th>Released by</th>{% if current_user.can_manage_records() %}<th></th>{% endif %}</tr></thead>
+      <thead><tr><th>Time</th><th>OSCA ID</th><th>Name</th><th>Paid by</th><th>Released by</th>{% if current_user.can_manage_records() %}<th></th>{% endif %}</tr></thead>
       <tbody>
       {% for c in claims %}
         <tr>
           <td>{{ c.claimed_at|replace('T', ' ') }}</td><td class="mono">{{ c.osca_id }}</td><td>{{ c.beneficiary_name }}</td>
-          <td>{{ 'Self' if c.claimant_type == 'self' else 'Rep: ' ~ c.representative_name }}</td><td>{{ c.released_by_name or '—' }}</td>
+          <td>{% if c.method == 'cash' %}Cash{{ '' if c.claimant_type == 'self' else ' (rep: ' ~ c.representative_name ~ ')' }}{% else %}{{ c.payout_provider }} · ref {{ c.reference_no }}{% endif %}</td><td>{{ c.released_by_name or '—' }}</td>
           {% if current_user.can_manage_records() %}<td>{% if s.status != 'closed' %}
             <form method="post" action="{{ url_for('pages.claim_void', claim_id=c.id) }}" data-confirm="Void this claim? Use this only for a wrong entry.">
               {{ csrf() }}<button class="btn btn-sm btn-danger" type="submit">Void</button></form>{% endif %}</td>{% endif %}
@@ -81,6 +86,8 @@
 <script>
 (function () {
   const scheduleId = {{ s.id }};
+  const amountText = "{{ s.amount|peso }}";
+  let seniors = {};
   const listBox = document.getElementById("unclaimedList");
   const countBadge = document.getElementById("unclaimedCount");
 
@@ -89,9 +96,11 @@
     try {
       const data = await Pensyon.api("GET", `/api/schedules/${scheduleId}/unclaimed`);
       countBadge.textContent = data.count;
-      if (!data.items.length) { listBox.innerHTML = '<p class="empty">Everyone on the list has claimed.</p>'; return; }
-      const rows = data.items.map((b) => `<tr><td class="mono"><button type="button" class="link-btn" data-osca="${Pensyon.escapeHtml(b.osca_id)}">${Pensyon.escapeHtml(b.osca_id)}</button></td><td>${Pensyon.escapeHtml(b.full_name)}</td><td>${Pensyon.escapeHtml(b.contact_no || "—")}</td></tr>`).join("");
-      listBox.innerHTML = `<div class="table-wrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>OSCA ID</th><th>Name</th><th>Mobile</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      if (!data.items.length) { listBox.innerHTML = '<p class="empty">None</p>'; return; }
+      seniors = {};
+      data.items.forEach((b) => { seniors[b.osca_id] = b; });
+      const rows = data.items.map((b) => `<tr><td class="mono"><button type="button" class="link-btn" data-osca="${Pensyon.escapeHtml(b.osca_id)}">${Pensyon.escapeHtml(b.osca_id)}</button></td><td>${Pensyon.escapeHtml(b.full_name)}</td><td>${Pensyon.escapeHtml(b.payout_method === "cash" ? "Cash" : b.payout_provider)}</td></tr>`).join("");
+      listBox.innerHTML = `<div class="table-wrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>OSCA ID</th><th>Name</th><th>Payout</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     } catch (err) {
       Pensyon.message(listBox, err.message, "error");
     }
@@ -100,13 +109,29 @@
   listBox.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-osca]");
     const input = document.getElementById("osca");
-    if (btn && input) { input.value = btn.dataset.osca; input.focus(); }
+    if (btn && input) { input.value = btn.dataset.osca; input.focus(); showPayout(); }
   });
+
+  // Show how the chosen senior is paid: cash at the venue, or e-wallet/bank with a reference number.
+  function showPayout() {
+    const form = document.getElementById("claimForm");
+    if (!form) return;
+    const senior = seniors[form.osca_id.value.trim().toUpperCase()];
+    const online = senior && senior.payout_method !== "cash";
+    const info = document.getElementById("payoutInfo");
+    info.hidden = !senior;
+    if (senior) info.textContent = `${senior.full_name}: ${senior.payout_label}`;
+    document.getElementById("refField").hidden = !online;
+    document.getElementById("claimantBox").hidden = online;
+    if (online) document.getElementById("refLabel").textContent = `${senior.payout_provider} reference number`;
+    document.getElementById("releaseBtn").textContent = online ? `Record ${amountText} sent` : `Release ${amountText}`;
+  }
   loadUnclaimed();
 
   const form = document.getElementById("claimForm");
   if (!form) return;
   const repField = document.getElementById("repField");
+  form.osca_id.addEventListener("input", showPayout);
   form.addEventListener("change", () => { repField.hidden = form.claimant_type.value !== "representative"; });
   const result = document.getElementById("claimResult");
   form.addEventListener("submit", async (e) => {
@@ -117,15 +142,18 @@
       const claim = await Pensyon.api("POST", "/api/claims", {
         schedule_id: scheduleId, osca_id: form.osca_id.value.trim(),
         claimant_type: form.claimant_type.value, representative_name: form.representative_name.value,
-        remarks: form.remarks.value,
+        remarks: form.remarks.value, reference_no: form.reference_no.value,
       });
-      Pensyon.message(result, `Released ₱${claim.amount.toLocaleString()} to ${claim.beneficiary_name} (${claim.osca_id}). Claim #${claim.id}.`, "success");
-      form.reset(); repField.hidden = true;
+      const how = claim.method === "cash" ? "Released" : `Recorded ${claim.payout_provider} transfer of`;
+      Pensyon.message(result, `${how} ₱${claim.amount.toLocaleString()} to ${claim.beneficiary_name} (${claim.osca_id}). Claim #${claim.id}.`, "success");
+      form.reset(); repField.hidden = true; showPayout();
       loadUnclaimed();
       setTimeout(() => location.reload(), 1600);
     } catch (err) {
       Pensyon.message(result, err.message, "error");
-      if (err.field === "representative_name") form.representative_name.focus(); else form.osca_id.focus();
+      if (err.field === "representative_name") form.representative_name.focus();
+      else if (err.field === "reference_no") form.reference_no.focus();
+      else form.osca_id.focus();
     } finally {
       button.disabled = false;
     }

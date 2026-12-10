@@ -32,7 +32,7 @@ class TestPages(PageTestCase):
         self.assertIn("Wrong username or password", res.get_data(as_text=True))
 
     def test_each_role_gets_its_dashboard(self):
-        for (user, pw), text in ((STAFF, "Payout dashboard"), (OFFICIAL, "Barangay Poblacion"), (SENIOR, "Magandang araw")):
+        for (user, pw), text in ((STAFF, "Payout dashboard"), (OFFICIAL, "Barangay Poblacion"), (SENIOR, "Your next payout")):
             client = self.app.test_client()
             client.post("/login", data={"username": user, "password": pw})
             self.assertIn(text, client.get("/").get_data(as_text=True))

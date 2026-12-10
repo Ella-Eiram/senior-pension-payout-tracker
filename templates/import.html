@@ -5,7 +5,7 @@
 <div class="page-head">
   <div>
     <h1>Import a barangay masterlist</h1>
-    <p>Upload a CSV from a barangay. It goes through the pipeline: acquire, validate, clean, process, store, serve.</p>
+    <p>CSV file from a barangay</p>
   </div>
 </div>
 <div class="grid grid-3">
@@ -22,6 +22,7 @@
   <section class="card">
     <h2>Expected columns</h2>
     <p class="mono" style="font-size:.85rem;word-break:break-word">osca_id, last_name, first_name, middle_name, sex, birthdate, barangay, address, contact_no, monthly_income, has_other_pension</p>
+    <p style="font-size:.95rem">Optional: <span class="mono">payout_method</span> (cash, ewallet, bank), <span class="mono">payout_provider</span>, <span class="mono">payout_account</span>. Blank means cash.</p>
     <ul style="padding-left:1.1rem;font-size:.92rem">
       <li>Dates like 1950-03-14, 03/14/1950 or March 14, 1950 are accepted.</li>
       <li>Barangay can be the name or PSGC code.</li>

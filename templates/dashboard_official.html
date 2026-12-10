@@ -5,18 +5,18 @@
 <div class="page-head">
   <div>
     <h1>Barangay {{ barangay_name }}</h1>
-    <p>Social pension payouts{% if period %} · {{ period }}{% endif %}</p>
+    <p>{% if period %}{{ period }}{% endif %}</p>
   </div>
   <a class="btn" href="{{ url_for('pages.beneficiaries') }}">Our seniors</a>
 </div>
 
 {% if row %}
 <section class="kpis" aria-label="This quarter">
-  <div class="kpi"><div class="label">Eligible seniors</div><div class="value">{{ row.eligible }}</div></div>
-  <div class="kpi"><div class="label">Claimed</div><div class="value">{{ row.claimed }}</div>
+  <div class="kpi"><div class="label">Seniors on the payout list</div><div class="value">{{ row.eligible }}</div></div>
+  <div class="kpi"><div class="label">Paid</div><div class="value">{{ row.claimed }}</div>
     <div class="meter" role="img" aria-label="{{ row.claim_rate }} percent claimed"><span style="width: {{ row.claim_rate }}%"></span></div></div>
-  <div class="kpi"><div class="label">Not yet claimed</div><div class="value">{{ row.unclaimed }}</div>
-    <div class="note">{{ row.unreleased_amount|peso }} to release</div></div>
+  <div class="kpi"><div class="label">Not yet paid</div><div class="value">{{ row.unclaimed }}</div>
+    <div class="note">{{ row.unreleased_amount|peso }} not yet released</div></div>
 </section>
 {% endif %}
 
@@ -24,7 +24,7 @@
   <h2>Our payout schedules</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Period</th><th>Date</th><th>Venue</th><th>Status</th><th class="num">Claimed</th><th></th></tr></thead>
+      <thead><tr><th>Period</th><th>Date</th><th>Venue</th><th>Status</th><th class="num">Paid</th><th></th></tr></thead>
       <tbody>
       {% for s in schedules %}
         <tr>

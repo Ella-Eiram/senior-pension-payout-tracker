@@ -232,3 +232,54 @@ class TestReports(ServiceTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPayoutMethods(ServiceTestCase):
+    def set_method(self, method, provider="", account=""):
+        self.conn.execute("UPDATE beneficiaries SET payout_method = ?, payout_provider = ?, payout_account = ? "
+                          "WHERE id = ?", (method, provider, account, self.target["beneficiary_id"]))
+
+    def test_ewallet_needs_reference_number(self):
+        self.set_method("ewallet", "GCash", "09171234567")
+        with self.assertRaises(ValidationError) as ctx:
+            self.service.record(STAFF, self.target["schedule_id"], self.target["osca_id"])
+        self.assertEqual(ctx.exception.field, "reference_no")
+        claim = self.service.record(STAFF, self.target["schedule_id"], self.target["osca_id"], reference_no="GC123456")
+        self.assertEqual((claim["method"], claim["reference_no"], claim["payout_provider"]),
+                         ("ewallet", "GC123456", "GCash"))
+
+    def test_cash_ignores_reference(self):
+        self.set_method("cash")
+        claim = self.service.record(STAFF, self.target["schedule_id"], self.target["osca_id"], reference_no="X1234")
+        self.assertEqual((claim["method"], claim["reference_no"]), ("cash", ""))
+
+    def test_bank_preference_saved_and_masked(self):
+        created = bsvc.create_beneficiary(self.conn, self.config, dict(
+            TestBeneficiaries.new, osca_id="LNG-08300", first_name="Lea", payout_method="bank",
+            payout_provider="landbank", payout_account="1234-5678-9012"))
+        self.assertEqual((created["payout_provider"], created["payout_account"]), ("LANDBANK", "123456789012"))
+        self.assertEqual(created["payout_label"], "LANDBANK ••••9012")
+
+    def test_bad_payout_details_refused(self):
+        bad = [({"payout_method": "paypal"}, "payout_method"),
+               ({"payout_method": "ewallet", "payout_provider": "GCash", "payout_account": "12345"}, "payout_account"),
+               ({"payout_method": "ewallet", "payout_provider": "LANDBANK", "payout_account": "09171234567"}, "payout_provider")]
+        for extra, field in bad:
+            with self.assertRaises(ValidationError) as ctx:
+                bsvc.create_beneficiary(self.conn, self.config, dict(TestBeneficiaries.new, osca_id="LNG-08301", **extra))
+            self.assertEqual(ctx.exception.field, field)
+
+    def test_old_database_is_upgraded(self):
+        import sqlite3
+        from db import SCHEMA_PATH, init_schema
+        # the schema as it was before payout methods existed
+        dropped = ("payout_method ", "payout_provider ", "payout_account ", "method ", "reference_no ",
+                   "CHECK (payout_method", "CHECK (method")
+        before = "\n".join(line for line in SCHEMA_PATH.read_text(encoding="utf-8").splitlines()
+                           if not line.strip().startswith(dropped))
+        old = sqlite3.connect(":memory:")
+        old.executescript(before)
+        self.assertNotIn("reference_no", {r[1] for r in old.execute("PRAGMA table_info(claims)")})
+        init_schema(old)
+        cols = {r[1] for r in old.execute("PRAGMA table_info(claims)")}
+        self.assertIn("reference_no", cols)

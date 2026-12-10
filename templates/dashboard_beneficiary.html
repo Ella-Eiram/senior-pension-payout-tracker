@@ -7,7 +7,7 @@
 {% else %}
 <div class="page-head">
   <div>
-    <h1>Magandang araw, {{ me.first_name }}!</h1>
+    <h1>{{ me.first_name }} {{ me.last_name }}</h1>
     <p>OSCA ID {{ me.osca_id }} · Barangay {{ me.barangay_name }}</p>
   </div>
 </div>
@@ -22,12 +22,18 @@
     {% elif next_payout %}
       <p class="big-date">{{ next_payout.payout_date|nice_date }}</p>
       <dl class="facts">
+        {% if me.payout_method == 'cash' %}
         <dt>Where</dt><dd>{{ next_payout.venue }}</dd>
+        {% else %}
+        <dt>Sent to</dt><dd>{{ me.payout_label }}</dd>
+        {% endif %}
         <dt>Amount</dt><dd>{{ next_payout.amount|peso }} ({{ next_payout.period }})</dd>
         <dt>Status</dt><dd>{{ badge(next_payout.status) }}</dd>
       </dl>
       {% if next_payout.moved_reason %}<p class="callout" style="margin-top:1rem">The date was moved because {{ next_payout.moved_reason }}.</p>{% endif %}
-      <p class="muted" style="margin-top:1rem">Bring your OSCA ID. If someone will claim for you, give them an authorization letter and a valid ID.</p>
+      {% if me.payout_method == 'cash' %}
+      <p class="muted" style="margin-top:1rem">Bring your OSCA ID. Representatives need an authorization letter and a valid ID.</p>
+      {% endif %}
     {% else %}
       <p>No upcoming payout yet. You have claimed every scheduled payout.</p>
     {% endif %}
@@ -40,6 +46,7 @@
       <dt>Age</dt><dd>{{ me.age }}</dd>
       <dt>Address</dt><dd>{{ me.address }}</dd>
       <dt>Contact</dt><dd>{{ me.contact_no or '—' }}</dd>
+      <dt>Payout method</dt><dd>{{ me.payout_label }}</dd>
       <dt>Eligibility</dt><dd>{{ badge(me.status) }}</dd>
     </dl>
   </section>
@@ -49,11 +56,11 @@
   <h2 id="hist-title">My claim history</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Period</th><th>Claimed on</th><th class="num">Amount</th><th>Received by</th></tr></thead>
+      <thead><tr><th>Period</th><th>Paid on</th><th class="num">Amount</th><th>How</th></tr></thead>
       <tbody>
       {% for c in claims %}
         <tr><td>{{ c.period }}</td><td>{{ c.claimed_at|nice_date }}</td><td class="num">{{ c.amount|peso }}</td>
-          <td>{{ 'Myself' if c.claimant_type == 'self' else 'Representative: ' ~ c.representative_name }}</td></tr>
+          <td>{% if c.method == 'cash' %}{{ 'Cash, myself' if c.claimant_type == 'self' else 'Cash, representative: ' ~ c.representative_name }}{% else %}{{ c.payout_provider }} (ref {{ c.reference_no }}){% endif %}</td></tr>
       {% else %}
         <tr><td colspan="4" class="empty">No claims yet.</td></tr>
       {% endfor %}

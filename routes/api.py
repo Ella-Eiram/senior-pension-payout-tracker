@@ -233,7 +233,8 @@ def create_claim():
     claim = ClaimService(get_db()).record(
         g.user, int(data["schedule_id"]), data.get("osca_id") or data.get("beneficiary_id"),
         claimant_type=data.get("claimant_type", "self"),
-        representative_name=data.get("representative_name", ""), remarks=data.get("remarks", ""))
+        representative_name=data.get("representative_name", ""), remarks=data.get("remarks", ""),
+        reference_no=data.get("reference_no", ""))
     return ok(claim, 201)
 
 

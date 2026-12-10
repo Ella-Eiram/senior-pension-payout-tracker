@@ -43,6 +43,24 @@ def slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def assign_payout_methods(conn) -> None:
+    """Sample preferences: most seniors take cash, some prefer GCash/Maya or a bank."""
+    pick = random.Random(7)
+    rows = conn.execute("SELECT id, osca_id, contact_no FROM beneficiaries ORDER BY id").fetchall()
+    for r in rows:
+        roll = pick.random()
+        if r["osca_id"] == "LNG-00001" or 0.60 <= roll < 0.85:
+            mobile = r["contact_no"] or f"09{pick.randint(100000000, 999999999)}"
+            values = ("ewallet", pick.choice(("GCash", "GCash", "Maya")), mobile)
+        elif roll >= 0.85:
+            values = ("bank", pick.choice(("LANDBANK", "DBP")), f"{pick.randint(10**11, 10**12 - 1)}")
+        else:
+            values = ("cash", "", "")
+        conn.execute("UPDATE beneficiaries SET payout_method = ?, payout_provider = ?, payout_account = ? "
+                     "WHERE id = ?", (*values, r["id"]))
+    conn.commit()
+
+
 def reset(conn) -> None:
     for table in TABLES:
         conn.execute(f"DROP TABLE IF EXISTS {table}")
@@ -67,6 +85,7 @@ def seed(conn, config, *, log=print) -> dict:
 
     summary = run_pipeline(conn, config, path=str(MASTERLIST), triggered_by="seed")
     log(f"Pipeline: {summary['records_out']} beneficiaries stored, {summary['rejected']} rows rejected")
+    assign_payout_methods(conn)
 
     staff = [(f"staff{i:02d}", name, "staff", None, None, f"staff{i:02d}@mswdo-lingayen.example")
              for i, name in enumerate(STAFF_NAMES, start=1)]
@@ -103,7 +122,7 @@ def seed(conn, config, *, log=print) -> dict:
             day = date.fromisoformat(s["payout_date"])
             if day > date.today():
                 continue          # payout day has not come yet: nothing claimed
-            for b in conn.execute("SELECT id, osca_id FROM beneficiaries WHERE barangay_code = ? AND "
+            for b in conn.execute("SELECT id, osca_id, payout_method FROM beneficiaries WHERE barangay_code = ? AND "
                                   "status = 'eligible'", (s["barangay_code"],)).fetchall():
                 if rng.random() > share:
                     continue
@@ -111,7 +130,8 @@ def seed(conn, config, *, log=print) -> dict:
                 when = datetime.combine(day, time(8, 0)) + timedelta(minutes=rng.randint(0, 420))
                 if status == "closed" and rng.random() < 0.1:
                     when += timedelta(days=rng.randint(1, 10))   # late claims after payout day
-                service.record(staff_user, s["id"], b["osca_id"],
+                reference = "" if b["payout_method"] == "cash" else f"REF{rng.randint(10**9, 10**10 - 1)}"
+                service.record(staff_user, s["id"], b["osca_id"], reference_no=reference,
                                claimant_type="representative" if rep else "self",
                                representative_name=f"{rng.choice(OFFICIAL_FIRST)} {rng.choice(OFFICIAL_LAST)}"
                                if rep else "", remarks="Authorization letter + valid ID" if rep else "",

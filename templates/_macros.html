@@ -31,8 +31,11 @@
 {% if errors %}<p class="visually-hidden" role="alert">The form has errors. Check the highlighted fields.</p>{% endif %}
 {%- endmacro %}
 
+{% set BADGE_LABELS = {"eligible": "Eligible", "ineligible": "Not eligible", "pending": "Pending", "inactive": "Inactive",
+                        "scheduled": "Upcoming", "open": "Releasing now", "closed": "Closed",
+                        "done": "Done", "failed": "Failed", "skipped": "Skipped", "moved": "Moved"} %}
 {% macro badge(value) -%}
-<span class="badge {{ value }}">{{ value|replace('_', ' ')|capitalize }}</span>
+<span class="badge {{ value }}">{{ BADGE_LABELS.get(value, value|replace('_', ' ')|capitalize) }}</span>
 {%- endmacro %}
 
 {% macro csrf() -%}

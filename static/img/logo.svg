@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pensyon logo">
+  <!-- Pensyon mark: a barangay hall roof sheltering a peso coin -->
+  <rect width="64" height="64" rx="14" fill="#0f5c4d"/>
+  <path d="M12 30 L32 14 L52 30" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="40" r="12" fill="#e2a93b"/>
+  <circle cx="32" cy="40" r="12" fill="none" stroke="#b97f18" stroke-width="2"/>
+  <path d="M28.5 46.5 V33.5 H33 a4 4 0 0 1 0 8 H28.5" fill="none" stroke="#5a3d06" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 36.5 H38.5 M25.5 39.5 H38.5" stroke="#5a3d06" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

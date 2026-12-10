@@ -4,7 +4,7 @@ import re
 
 from core.dates import parse_date
 from pipeline.base import PipelineStage
-from pipeline.validate import SEX_VALUES, barangay_lookup, parse_money, parse_yes_no
+from pipeline.validate import SEX_VALUES, barangay_lookup, parse_money, parse_payout, parse_yes_no
 
 def clean_name(text: str) -> str:
     """'  DELA  cruz-reyes ' -> 'Dela Cruz-Reyes'."""
@@ -32,8 +32,12 @@ def normalize_contact(text: str) -> str:
 
 def clean_record(row: dict, lookup: dict[str, str]) -> dict:
     """Return a new dict with every field in its stored format."""
+    method, provider, account = parse_payout(row)
     return {
         "_row": row.get("_row", 0),
+        "payout_method": method,
+        "payout_provider": provider,
+        "payout_account": account,
         "osca_id": str(row["osca_id"]).strip().upper(),
         "last_name": clean_name(row["last_name"]),
         "first_name": clean_name(row["first_name"]),

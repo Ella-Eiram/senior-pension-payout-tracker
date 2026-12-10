@@ -14,27 +14,25 @@
 </div>
 
 {% set t = summary.totals if summary else None %}
-<section class="kpis" aria-label="Key numbers">
+<section class="kpis" aria-label="This quarter">
   <div class="kpi">
-    <div class="label">Eligible seniors</div>
+    <div class="label">Seniors on the payout list</div>
     <div class="value">{{ counts.get('eligible', 0) }}</div>
-    <div class="note">{{ counts.get('ineligible', 0) }} not eligible · {{ counts.get('inactive', 0) }} inactive</div>
   </div>
   {% if t %}
   <div class="kpi">
-    <div class="label">Claimed in {{ summary.period }}</div>
-    <div class="value">{{ t.claimed }} <small style="font-size:1rem">/ {{ t.eligible }}</small></div>
-    <div class="meter" role="img" aria-label="{{ t.claim_rate }} percent claimed"><span style="width: {{ t.claim_rate }}%"></span></div>
+    <div class="label">Paid in {{ summary.period }}</div>
+    <div class="value">{{ t.claimed }} <small style="font-size:1rem">of {{ t.eligible }}</small></div>
+    <div class="meter" role="img" aria-label="{{ t.claimed }} of {{ t.eligible }} paid"><span style="width: {{ t.claim_rate }}%"></span></div>
   </div>
   <div class="kpi">
-    <div class="label">Released</div>
+    <div class="label">Amount released</div>
     <div class="value">{{ t.released|peso }}</div>
-    <div class="note">{{ pension_amount|peso }} per senior per quarter</div>
   </div>
   <div class="kpi">
-    <div class="label">Still unclaimed</div>
-    <div class="value">{{ t.unclaimed }}</div>
-    <div class="note">{{ t.unreleased_amount|peso }} waiting</div>
+    <div class="label">Amount not yet released</div>
+    <div class="value">{{ t.unreleased_amount|peso }}</div>
+    <div class="note">{{ t.unclaimed }} seniors not yet paid</div>
   </div>
   {% endif %}
 </section>
@@ -42,16 +40,11 @@
 <div class="grid grid-3">
   <section class="card" aria-labelledby="chart-title">
     <div class="card-head">
-      <h2 id="chart-title">Claim rate by barangay</h2>
+      <h2 id="chart-title">Paid so far, by barangay</h2>
       <a href="{{ url_for('pages.reports') }}">Full report</a>
     </div>
-    <div class="chart-box"><canvas id="rateChart" role="img" aria-label="Bar chart of claim rate per barangay"></canvas></div>
+    <div class="chart-box"><canvas id="rateChart" role="img" aria-label="Bar chart of seniors paid per barangay"></canvas></div>
     <p id="chartStatus" class="loading">Loading chart…</p>
-    {% if summary and summary.stats.lowest %}
-    <p class="muted" style="margin:0">{{ summary.stats.due_barangays }} barangays have had their payout day
-      ({{ summary.stats.upcoming_barangays }} still upcoming). Average claim rate {{ summary.stats.mean_rate }}%
-      (std. dev. {{ summary.stats.std_rate }} points). Lowest: {{ summary.stats.lowest }} at {{ summary.stats.lowest_rate }}%.</p>
-    {% endif %}
   </section>
 
   <div class="stack">
@@ -94,10 +87,10 @@
     const line = css.getPropertyValue("--line").trim();
     new Chart(document.getElementById("rateChart"), {
       type: "bar",
-      data: { labels: rows.map((r) => r.barangay), datasets: [{ label: "Claim rate (%)", data: rows.map((r) => r.claim_rate), backgroundColor: brand, borderRadius: 4 }] },
+      data: { labels: rows.map((r) => r.barangay), datasets: [{ label: "Paid (%)", data: rows.map((r) => r.claim_rate), backgroundColor: brand, borderRadius: 4 }] },
       options: {
         indexAxis: "y", maintainAspectRatio: false, animation: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.raw}% claimed (${rows[c.dataIndex].claimed}/${rows[c.dataIndex].eligible})` } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${rows[c.dataIndex].claimed} of ${rows[c.dataIndex].eligible} paid` } } },
         scales: { x: { min: 0, max: 100, ticks: { color: ink, font: { size: 14 }, callback: (v) => v + "%" }, grid: { color: line } },
                   y: { ticks: { color: ink, autoSkip: false, font: { size: 14 } }, grid: { display: false } } }
       }

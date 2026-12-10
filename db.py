@@ -28,8 +28,21 @@ def close_db(_exc=None) -> None:
         conn.close()
 
 
+NEW_COLUMNS = (
+    ("beneficiaries", "payout_method", "TEXT NOT NULL DEFAULT 'cash'"),
+    ("beneficiaries", "payout_provider", "TEXT NOT NULL DEFAULT ''"),
+    ("beneficiaries", "payout_account", "TEXT NOT NULL DEFAULT ''"),
+    ("claims", "method", "TEXT NOT NULL DEFAULT 'cash'"),
+    ("claims", "reference_no", "TEXT NOT NULL DEFAULT ''"),
+)
+
+
 def init_schema(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+    for table, column, definition in NEW_COLUMNS:   # upgrade databases made before these columns
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
     conn.commit()
 
 

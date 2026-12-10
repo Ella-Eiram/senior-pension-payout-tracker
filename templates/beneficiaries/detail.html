@@ -29,6 +29,7 @@
       <dt>Barangay</dt><dd>{{ b.barangay_name }}</dd>
       <dt>Address</dt><dd>{{ b.address or '—' }}</dd>
       <dt>Mobile</dt><dd>{{ b.contact_no or '—' }}</dd>
+      <dt>Payout method</dt><dd>{{ b.payout_label }}</dd>
     </dl>
   </section>
   <section class="card">
@@ -46,11 +47,11 @@
   <h2>Claim history</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Period</th><th>Claimed on</th><th class="num">Amount</th><th>Claimant</th><th>Released by</th></tr></thead>
+      <thead><tr><th>Period</th><th>Paid on</th><th class="num">Amount</th><th>Paid by</th><th>Released by</th></tr></thead>
       <tbody>
       {% for c in claims %}
         <tr><td>{{ c.period }}</td><td>{{ c.claimed_at|replace('T', ' ') }}</td><td class="num">{{ c.amount|peso }}</td>
-          <td>{{ 'Self' if c.claimant_type == 'self' else 'Rep: ' ~ c.representative_name }}</td><td>{{ c.released_by_name or '—' }}</td></tr>
+          <td>{% if c.method == 'cash' %}Cash{{ '' if c.claimant_type == 'self' else ' (rep: ' ~ c.representative_name ~ ')' }}{% else %}{{ c.payout_provider }} · ref {{ c.reference_no }}{% endif %}</td><td>{{ c.released_by_name or '—' }}</td></tr>
       {% else %}
         <tr><td colspan="5" class="empty">No claims yet.</td></tr>
       {% endfor %}

@@ -6,7 +6,7 @@ from pipeline.base import PipelineStage
 
 FIELDS = ("last_name", "first_name", "middle_name", "sex", "birthdate", "barangay_code",
           "address", "contact_no", "monthly_income", "has_other_pension", "status",
-          "status_reason")
+          "status_reason", "payout_method", "payout_provider", "payout_account")
 
 
 def sync_barangays(conn, barangays: dict[str, str], municipality: str, source: str) -> int:

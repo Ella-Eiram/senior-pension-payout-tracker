@@ -5,7 +5,7 @@
 <div class="page-head">
   <div>
     <h1>{{ 'Edit ' ~ record.full_name if record else 'Add a beneficiary' }}</h1>
-    <p>Eligibility is checked automatically when you save (age 60+, lives in {{ municipality }}, no other pension, income within the LGU limit).</p>
+    <p>Status is set when you save.</p>
   </div>
 </div>
 <div class="card">
@@ -46,6 +46,20 @@
         </div>
       </div>
     </fieldset>
+    <fieldset>
+      <legend>How the senior gets the pension</legend>
+      <div class="form-grid">
+        {{ select('payout_method', 'Payout method', [('cash', 'Cash at payout venue'), ('ewallet', 'E-wallet (GCash, Maya)'), ('bank', 'Bank transfer')],
+                  {'payout_method': form.get('payout_method') or 'cash'}, errors) }}
+        <div data-payout="online">
+          {{ select('payout_provider', 'E-wallet or bank', [('GCash', 'GCash'), ('Maya', 'Maya'), ('LANDBANK', 'LANDBANK'), ('DBP', 'DBP'), ('BDO', 'BDO'), ('BPI', 'BPI'), ('Metrobank', 'Metrobank'), ('PNB', 'PNB')],
+                    form, errors, blank='Choose…') }}
+        </div>
+        <div data-payout="online">
+          {{ field('payout_account', 'Wallet number or account number', form, errors, attrs='inputmode="numeric" autocomplete="off"') }}
+        </div>
+      </div>
+    </fieldset>
     {% if record %}
     <fieldset>
       <legend>Record status</legend>
@@ -62,4 +76,16 @@
     </div>
   </form>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const method = document.getElementById("f-payout_method");
+  function sync() {
+    document.querySelectorAll("[data-payout='online']").forEach((el) => { el.hidden = method.value === "cash"; });
+  }
+  method.addEventListener("change", sync);
+  sync();
+})();
+</script>
 {% endblock %}

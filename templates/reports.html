@@ -5,7 +5,7 @@
 <div class="page-head">
   <div>
     <h1>Payout summary report</h1>
-    <p>Released and unclaimed pensions per barangay for {{ period or 'no period yet' }}</p>
+    <p>{{ period or 'No period yet' }}</p>
   </div>
   <div class="actions">
     {% if current_user.role == 'staff' and summary %}
@@ -24,22 +24,18 @@
 {% set t = summary.totals %}
 {% if current_user.role == 'staff' %}
 <section class="kpis">
-  <div class="kpi"><div class="label">Claim rate</div><div class="value">{{ t.claim_rate }}%</div>
-    <div class="note">{{ t.claimed }} of {{ t.eligible }} eligible</div></div>
-  <div class="kpi"><div class="label">Released</div><div class="value">{{ t.released|peso }}</div></div>
-  <div class="kpi"><div class="label">Not yet released</div><div class="value">{{ t.unreleased_amount|peso }}</div>
-    <div class="note">{{ t.unclaimed }} seniors</div></div>
-  <div class="kpi"><div class="label">Spread across barangays</div><div class="value">±{{ summary.stats.std_rate }}</div>
-    <div class="note">std. dev. of claim rate across {{ summary.stats.due_barangays }} barangays whose payout day has come</div></div>
+  <div class="kpi"><div class="label">Seniors paid</div><div class="value">{{ t.claimed }} <small style="font-size:1rem">of {{ t.eligible }}</small></div></div>
+  <div class="kpi"><div class="label">Amount released</div><div class="value">{{ t.released|peso }}</div></div>
+  <div class="kpi"><div class="label">Amount not yet released</div><div class="value">{{ t.unreleased_amount|peso }}</div>
+    <div class="note">{{ t.unclaimed }} seniors not yet paid</div></div>
 </section>
-{% if summary.duplicate_claims %}<div class="flash error" role="alert">Integrity check: {{ summary.duplicate_claims }} duplicate claims found.</div>
-{% else %}<p class="muted">Integrity check: no duplicate claims in {{ period }}.</p>{% endif %}
+{% if summary.duplicate_claims %}<div class="flash error" role="alert">{{ summary.duplicate_claims }} senior(s) were paid twice this quarter. Check the claims list.</div>{% endif %}
 {% endif %}
 
 <div class="table-wrap">
   <table>
-    <thead><tr><th>Barangay</th><th>Payout date</th><th>Status</th><th class="num">Eligible</th><th class="num">Claimed</th>
-      <th class="num">Unclaimed</th><th class="num">Released</th><th class="num">Claim rate</th></tr></thead>
+    <thead><tr><th>Barangay</th><th>Payout date</th><th>Status</th><th class="num">Seniors</th><th class="num">Paid</th>
+      <th class="num">Not yet paid</th><th class="num">Amount released</th><th class="num">Paid (%)</th></tr></thead>
     <tbody>
     {% for r in summary.rows %}
       <tr>

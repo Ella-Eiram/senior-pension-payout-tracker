@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in · Pensyon</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body>
 <main class="login-page" id="main">
   <div class="login-card">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">P</span>
+      <img class="brand-mark" src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="44" height="44">
       <span><strong>Pensyon</strong><span class="sub">Senior Citizen Pension Payout Tracker</span></span>
     </div>
     <div class="card">

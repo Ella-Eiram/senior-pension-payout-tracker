@@ -5,7 +5,7 @@
 <div class="page-head">
   <div>
     <h1>Payout schedules</h1>
-    <p>One payout day per barangay each quarter. Dates on weekends or holidays move to the next working day.</p>
+    <p>Per barangay, per quarter</p>
   </div>
   {% if current_user.can_manage_records() %}
   <a class="btn btn-primary" href="{{ url_for('pages.schedule_generate') }}">Plan a quarter</a>

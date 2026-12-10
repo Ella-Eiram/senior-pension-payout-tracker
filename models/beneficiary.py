@@ -37,7 +37,8 @@ class Beneficiary(Person):
                  birthdate: date, sex: str, barangay_code: str, address: str = "",
                  contact_no: str = "", monthly_income: float = 0.0,
                  has_other_pension: bool = False, status: str = "pending",
-                 status_reason: str = "", id: int | None = None):
+                 status_reason: str = "", id: int | None = None, payout_method: str = "cash",
+                 payout_provider: str = "", payout_account: str = ""):
         super().__init__(last_name, first_name, middle_name, birthdate, sex)
         self.id = id
         self.osca_id = osca_id
@@ -45,6 +46,9 @@ class Beneficiary(Person):
         self.address = address
         self.contact_no = contact_no
         self.has_other_pension = bool(has_other_pension)
+        self.payout_method = payout_method or "cash"
+        self.payout_provider = payout_provider or ""
+        self.payout_account = payout_account or ""
         self._status = status              # protected: change it through mark()
         self._status_reason = status_reason
         self.__monthly_income = 0.0        # private: only the property may set it
@@ -100,6 +104,9 @@ class Beneficiary(Person):
             "has_other_pension": self.has_other_pension,
             "status": self.status,
             "status_reason": self.status_reason,
+            "payout_method": self.payout_method,
+            "payout_provider": self.payout_provider,
+            "payout_account": self.payout_account,
         }
 
     @classmethod
@@ -120,4 +127,7 @@ class Beneficiary(Person):
             has_other_pension=bool(data.get("has_other_pension", 0)),
             status=data.get("status", "pending"),
             status_reason=data.get("status_reason", ""),
+            payout_method=data.get("payout_method", "cash"),
+            payout_provider=data.get("payout_provider", ""),
+            payout_account=data.get("payout_account", ""),
         )

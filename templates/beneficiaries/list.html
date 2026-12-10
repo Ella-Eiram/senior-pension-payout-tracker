@@ -33,7 +33,7 @@
 
 <div class="table-wrap">
   <table>
-    <thead><tr><th>OSCA ID</th><th>Name</th><th class="num">Age</th><th>Barangay</th><th>Status</th><th>Reason</th></tr></thead>
+    <thead><tr><th>OSCA ID</th><th>Name</th><th class="num">Age</th><th>Barangay</th><th>Payout</th><th>Status</th><th>Reason</th></tr></thead>
     <tbody>
     {% for b in items %}
       <tr>
@@ -41,11 +41,12 @@
         <td><a href="{{ url_for('pages.beneficiary_detail', beneficiary_id=b.id) }}">{{ b.full_name }}</a></td>
         <td class="num">{{ b.age }}</td>
         <td>{{ b.barangay_name }}</td>
+        <td>{{ 'Cash' if b.payout_method == 'cash' else b.payout_provider }}</td>
         <td>{{ badge(b.status) }}</td>
         <td><small>{{ b.status_reason }}</small></td>
       </tr>
     {% else %}
-      <tr><td colspan="6" class="empty">No beneficiaries match. Try a shorter search.</td></tr>
+      <tr><td colspan="7" class="empty">No beneficiaries match. Try a shorter search.</td></tr>
     {% endfor %}
     </tbody>
   </table>

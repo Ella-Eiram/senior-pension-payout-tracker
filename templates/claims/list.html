@@ -14,7 +14,7 @@
 </form>
 <div class="table-wrap">
   <table>
-    <thead><tr><th>Claimed</th><th>OSCA ID</th><th>Name</th><th>Barangay</th><th class="num">Amount</th><th>Claimant</th><th>Released by</th></tr></thead>
+    <thead><tr><th>Claimed</th><th>OSCA ID</th><th>Name</th><th>Barangay</th><th class="num">Amount</th><th>Paid by</th><th>Released by</th></tr></thead>
     <tbody>
     {% for c in items %}
       <tr>
@@ -23,7 +23,7 @@
         <td>{{ c.beneficiary_name }}</td>
         <td><a href="{{ url_for('pages.schedule_detail', schedule_id=c.schedule_id) }}">{{ c.barangay_name }}</a></td>
         <td class="num">{{ c.amount|peso }}</td>
-        <td>{{ 'Self' if c.claimant_type == 'self' else 'Rep: ' ~ c.representative_name }}</td>
+        <td>{% if c.method == 'cash' %}Cash{{ '' if c.claimant_type == 'self' else ' (rep: ' ~ c.representative_name ~ ')' }}{% else %}{{ c.payout_provider }} · ref {{ c.reference_no }}{% endif %}</td>
         <td>{{ c.released_by_name or '—' }}</td>
       </tr>
     {% else %}

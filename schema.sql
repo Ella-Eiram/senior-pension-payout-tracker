@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS beneficiaries (
     contact_no         TEXT NOT NULL DEFAULT '',
     monthly_income     REAL NOT NULL DEFAULT 0,
     has_other_pension  INTEGER NOT NULL DEFAULT 0,
+    payout_method      TEXT NOT NULL DEFAULT 'cash'
+                       CHECK (payout_method IN ('cash', 'ewallet', 'bank')),
+    payout_provider    TEXT NOT NULL DEFAULT '',   -- GCash, Maya, LANDBANK ...
+    payout_account     TEXT NOT NULL DEFAULT '',   -- wallet number or bank account
     status             TEXT NOT NULL DEFAULT 'pending'
                        CHECK (status IN ('eligible', 'ineligible', 'pending', 'inactive')),
     status_reason      TEXT NOT NULL DEFAULT '',
@@ -65,6 +69,8 @@ CREATE TABLE IF NOT EXISTS claims (
     amount               INTEGER NOT NULL,
     claimed_at           TEXT NOT NULL,
     claimant_type        TEXT NOT NULL CHECK (claimant_type IN ('self', 'representative')),
+    method               TEXT NOT NULL DEFAULT 'cash' CHECK (method IN ('cash', 'ewallet', 'bank')),
+    reference_no         TEXT NOT NULL DEFAULT '',
     representative_name  TEXT NOT NULL DEFAULT '',
     released_by          INTEGER REFERENCES users(id) ON DELETE SET NULL,
     remarks              TEXT NOT NULL DEFAULT '',

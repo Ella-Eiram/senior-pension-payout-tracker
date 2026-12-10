@@ -12,6 +12,9 @@ OSCA_PATTERN = re.compile(r"^[A-Z]{2,5}-\d{3,6}$")
 NAME_PATTERN = re.compile(r"^[A-Za-zÑñÁÉÍÓÚáéíóú .'\-]+$")
 SEX_VALUES = {"m": "M", "male": "M", "f": "F", "female": "F"}
 YES_VALUES = {"yes", "y", "true", "1"}
+PAYOUT_METHODS = {"cash": "cash", "ewallet": "ewallet", "e-wallet": "ewallet", "bank": "bank", "": "cash"}
+EWALLETS = ("GCash", "Maya")
+BANKS = ("LANDBANK", "DBP", "BDO", "BPI", "Metrobank", "PNB")
 NO_VALUES = {"no", "n", "false", "0", ""}
 MAX_AGE = 120
 
@@ -93,6 +96,31 @@ def validate_row(row: dict, lookup: dict[str, str], today: date | None = None) -
 
     parse_money(row.get("monthly_income", ""))
     parse_yes_no(row.get("has_other_pension", ""))
+    parse_payout(row)
+
+
+def parse_payout(row: dict) -> tuple[str, str, str]:
+    """(method, provider, account). Columns are optional: blank = cash."""
+    method = PAYOUT_METHODS.get(str(row.get("payout_method", "") or "").strip().lower())
+    if method is None:
+        raise ValidationError("Payout method must be cash, ewallet or bank", field="payout_method")
+    if method == "cash":
+        return "cash", "", ""
+    provider_text = str(row.get("payout_provider", "") or "").strip().lower()
+    choices = EWALLETS if method == "ewallet" else BANKS
+    provider = next((c for c in choices if c.lower() == provider_text), None)
+    if provider is None:
+        raise ValidationError(f"Choose one of: {', '.join(choices)}", field="payout_provider")
+    digits = re.sub(r"\D", "", str(row.get("payout_account", "") or ""))
+    if method == "ewallet":
+        if digits.startswith("63") and len(digits) == 12:
+            digits = "0" + digits[2:]
+        if not (len(digits) == 11 and digits.startswith("09")):
+            raise ValidationError("E-wallet number must be an 11-digit mobile number (09XXXXXXXXX)",
+                                  field="payout_account")
+    elif not 10 <= len(digits) <= 16:
+        raise ValidationError("Bank account number must be 10 to 16 digits", field="payout_account")
+    return method, provider, digits
 
 
 class ValidateStage(PipelineStage):
