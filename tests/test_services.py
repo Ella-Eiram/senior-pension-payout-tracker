@@ -27,7 +27,7 @@ class ServiceTestCase(unittest.TestCase):
         row = self.conn.execute(
             "SELECT s.id AS schedule_id, bf.id AS beneficiary_id, bf.osca_id, s.barangay_code, s.period "
             "FROM payout_schedules s JOIN beneficiaries bf ON bf.barangay_code = s.barangay_code "
-            "WHERE s.status = 'open' AND bf.status = 'eligible' AND NOT EXISTS "
+            "WHERE s.status = 'open' AND bf.status = 'eligible' AND bf.payout_method = 'cash' AND NOT EXISTS "
             "(SELECT 1 FROM claims c WHERE c.beneficiary_id = bf.id AND c.period = s.period) LIMIT 1").fetchone()
         self.target = dict(row)
 

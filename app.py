@@ -4,15 +4,16 @@ Run locally:  flask --app app run --debug   (or: python app.py)
 Production:   gunicorn app:app"""
 import logging
 import os
-from datetime import date
+from datetime import date, datetime
 
 from flask import Flask, flash, g, jsonify, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from config import Config, pension_per_period
 from core.exceptions import PensionError
-from db import close_db, connect, init_schema, is_empty
+from db import close_db, connect, get_db, init_schema, is_empty
 from routes.helpers import check_csrf, csrf_token, load_current_user
+from services.messages import MessageService
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -45,7 +46,11 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     @app.context_processor
     def globals_for_templates():
-        return {"current_user": g.get("user"),
+        user = g.get("user")
+        unread = 0
+        if user is not None:
+            unread = MessageService(get_db()).unread_count(user)
+        return {"current_user": user, "unread_messages": unread,
                 "municipality": app.config["MUNICIPALITY_NAME"], "today": date.today(),
                 "pension_amount": pension_per_period(app.config)}
 
@@ -59,6 +64,14 @@ def create_app(overrides: dict | None = None) -> Flask:
             return ""
         day = date.fromisoformat(str(value)[:10])
         return day.strftime("%b %d, %Y").replace(" 0", " ")
+
+    @app.template_filter("nice_time")
+    def nice_time(value):
+        """'2026-12-13T09:05:00' -> 'Dec 13, 2026, 9:05 AM'"""
+        if not value:
+            return ""
+        moment = datetime.fromisoformat(str(value)[:19])
+        return f"{nice_date(value)}, {moment.strftime('%I:%M %p').lstrip('0')}"
 
     @app.errorhandler(PensionError)
     def handle_pension_error(exc: PensionError):

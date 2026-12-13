@@ -39,6 +39,10 @@ Tracks the quarterly social pension payout for indigent senior citizens of Linga
 | CSV import through the pipeline; Pipeline page with each stage and rejected rows | ![pipeline](docs/screenshots/07-pipeline.png) |
 | Senior's own page: next payout, record, claim history | ![senior](docs/screenshots/09-senior-dashboard.png) |
 | Barangay official view | ![official](docs/screenshots/11-official-dark.png) |
+| Analytics: amount released per year and per month (cash, e-wallet, bank), per barangay | ![analytics](docs/screenshots/14-analytics.png) |
+| Messages: seniors and barangay officials write to the MSWDO office; staff reply or start a conversation | ![messages](docs/screenshots/15-messages-staff.png) |
+| Senior's messages with the MSWDO office | ![senior messages](docs/screenshots/16-messages-senior.png) |
+| Excel downloads (report, claims, beneficiaries, pipeline output): dates are real Excel dates and columns are already wide enough to read | – |
 
 ## 4. Tech stack
 
@@ -184,6 +188,12 @@ Status codes: `200` OK · `201` created · `204` deleted · `400` validation · 
 | DELETE | `/api/claims/:id` | Void a wrong entry | – | `204` | staff |
 | GET | `/api/reports/summary?period=` | Payout summary | – | `{"period":"2026-Q4","rows":[…],"totals":{…},"stats":{"mean_rate":…,"std_rate":…}}` | staff, official |
 | GET | `/api/reports/summary.csv?period=` | Same, as CSV | – | `text/csv` file | staff |
+| GET | `/api/reports/summary.xlsx?period=` | Same, as an Excel file (fitted columns, real dates, peso format) | – | `.xlsx` file | staff, official (own barangay) |
+| GET | `/api/claims.xlsx?period=` · `/api/beneficiaries.xlsx?q=&status=&barangay=` | Claims / beneficiaries as Excel | – | `.xlsx` file | staff, official (own barangay) |
+| GET | `/api/analytics?year=&month=` | Totals per month of a year, per year, per barangay | – | `{"year":2026,"months":[…12],"by_year":[…],"barangays":[…],"totals":{"amount":906000,…}}` · `400` bad month | staff, official (own barangay) |
+| GET | `/api/messages` | Conversations and unread count (staff: all; others: their own) | – | `{"unread":3,"threads":[…]}` | any logged-in user |
+| GET | `/api/messages/:user_id` | One conversation; marks it read | – | `{"contact":{…},"items":[{"body":"…","from_office":true,…}]}` · `403` someone else's | any (own only unless staff) |
+| POST | `/api/messages` | Send a message. Staff give `to` (user id, OSCA ID or username) | `{"to":"LNG-00010","body":"…"}` · seniors/officials: `{"body":"…"}` | `201 {…}` · `400` empty or over 2000 characters · `404` unknown person | any logged-in user |
 | GET | `/api/holidays/:year` | PH holidays (cached Nager.Date) | – | `{"year":2026,"source":"live","items":[{"date":"2026-12-25","name":"Christmas Day"}]}` | any |
 | GET | `/api/pipeline/runs` | Run history | – | `{"items":[…]}` | staff |
 | GET | `/api/pipeline/runs/latest` · `/api/pipeline/runs/:id` | One run with stages and rejects | – | `{"id":2,"status":"done","stages":[…],"rejects":[…]}` | staff |
@@ -237,6 +247,8 @@ flask --app app run --debug                # or: python app.py   → http://127.
 | `EXTERNAL_API_TIMEOUT` | `5` | Seconds before an external API call gives up |
 | `USE_LIVE_APIS` | `1` | `0` = never call external APIs (cache/fallback only) |
 | `AUTO_SEED` | `1` | Load sample data when the database is empty |
+| `MAIL_SERVER` | (blank) | SMTP server for an e-mail copy of staff replies (e.g. Brevo `smtp-relay.brevo.com`). Blank = off |
+| `MAIL_PORT` · `MAIL_USERNAME` · `MAIL_PASSWORD` · `MAIL_FROM` | `587` | SMTP login and sender address |
 
 ## 12. Database and sample data
 
@@ -251,11 +263,12 @@ erDiagram
   beneficiaries ||--o| users : "login of"
   pipeline_runs ||--o{ pipeline_stage_logs : "logs"
   pipeline_runs ||--o{ pipeline_rejects : "rejects"
+  users ||--o{ messages : "conversation with the office"
 ```
 
 Key rules in `schema.sql`: `beneficiaries.osca_id` UNIQUE; `payout_schedules` UNIQUE(`barangay_code`, `period`); `claims` UNIQUE(`beneficiary_id`, `period`) so the database itself refuses a duplicate claim.
 
-**Seed:** `python -m scripts.seed` (`--reset` to reload). It runs the pipeline on `data/raw/beneficiaries_masterlist.csv` (102 rows, 6 deliberately bad), creates the accounts, plans three quarters (`2026-Q3` closed, `2026-Q4` open, `2027-Q1` scheduled) and records claims through `ClaimService`. All names and numbers are made up; passwords are hashed (PBKDF2-SHA256).
+**Seed:** `python -m scripts.seed` (`--reset` to reload). It runs the pipeline on `data/raw/beneficiaries_masterlist.csv` (102 rows, 6 deliberately bad), creates the accounts, plans nine quarters (`2025-Q1` to `2026-Q3` closed, `2026-Q4` open, `2027-Q1` scheduled) and records claims through `ClaimService`. All names and numbers are made up; passwords are hashed (PBKDF2-SHA256).
 
 | Role | Sample accounts |
 |------|-----------------|
@@ -267,8 +280,9 @@ Key rules in `schema.sql`: `beneficiaries.osca_id` UNIQUE; `payout_schedules` UN
 |-------|--------------------|
 | barangays | 32 |
 | beneficiaries | 96 |
-| payout_schedules | 96 |
-| claims | 100+ (depends on today's date: Q4 claims exist only for payout days already reached) |
+| payout_schedules | 288 |
+| claims | 600+ (depends on today's date: Q4 claims exist only for payout days already reached) |
+| messages | 11 sample messages in 7 conversations |
 | users | 148 |
 
 **Test logins (test data only):**
@@ -286,7 +300,7 @@ python -m unittest discover -s tests -v
 python -m unittest discover -s tests -v 2> docs/test-results.txt
 ```
 
-122 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Tests run on a temporary copy of the seeded database with external APIs switched off.
+160 tests, all passing ([docs/test-results.txt](docs/test-results.txt)). Tests run on a temporary copy of the seeded database with external APIs switched off.
 
 | File | Covers |
 |------|--------|
@@ -298,6 +312,7 @@ python -m unittest discover -s tests -v 2> docs/test-results.txt
 | `tests/test_external_apis.py` | PSGC and Nager.Date replaced with `unittest.mock.patch`: success, timeout, HTTP error, cache, fallback |
 | `tests/test_api.py` | endpoints with the Flask test client: status codes, JSON, validation, roles, CSRF, upload |
 | `tests/test_pages.py` | login, role access, forms, field errors, CSRF, create a user then log in as them |
+| `tests/test_features.py` | Excel files (real dates, column widths, blank and long values), analytics (months add up to the year, one month, empty year, bad month), messages (who can read/write, length limits, unread counts, e-mail copy with a mocked SMTP server) |
 
 ![test results](docs/screenshots/13-test-results.png)
 

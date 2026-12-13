@@ -13,10 +13,12 @@ from models.user import ROLES
 from pipeline.run import run_pipeline
 from routes.api import holidays_for, scoped_barangay
 from routes.helpers import login_required
+from services import analytics
 from services import beneficiaries as bsvc
 from services import schedules as ssvc
 from services import users as usvc
 from services.claims import ClaimService
+from services.messages import MessageService
 from services.reports import payout_summary
 
 bp = Blueprint("pages", __name__)
@@ -104,9 +106,10 @@ def beneficiary_detail(beneficiary_id):
     if not g.user.can_view_beneficiary(record):
         abort(403)
     claims = ClaimService(conn).list_claims(beneficiary_id=beneficiary_id)
-    account = conn.execute("SELECT username FROM users WHERE beneficiary_id = ?", (beneficiary_id,)).fetchone()
+    account = conn.execute("SELECT id, username FROM users WHERE beneficiary_id = ?", (beneficiary_id,)).fetchone()
     return render_template("beneficiaries/detail.html", b=record, claims=claims,
-                           account=account["username"] if account else None)
+                           account=account["username"] if account else None,
+                           account_id=account["id"] if account else None)
 
 
 @bp.route("/beneficiaries/<int:beneficiary_id>/edit", methods=["GET", "POST"])
@@ -252,6 +255,66 @@ def reports():
     if summary and scope:
         summary["rows"] = [r for r in summary["rows"] if r["barangay_code"] == scope]
     return render_template("reports.html", summary=summary, periods=periods, period=period)
+
+
+@bp.get("/analytics")
+@login_required("staff", "official")
+def analytics_page():
+    conn = get_db()
+    scope = g.user.scope_barangay()
+    years = analytics.available_years(conn, scope)
+    year, month = analytics.parse_year_month(request.args, years)
+    report = analytics.year_report(conn, year, month, scope)
+    return render_template("analytics.html", report=report, years=years, months=analytics.MONTHS,
+                           by_year=analytics.yearly(conn, scope))
+
+
+# ---------- messages ----------
+@bp.get("/messages")
+@login_required()
+def messages():
+    if not g.user.can_message_anyone():
+        return redirect(url_for("pages.message_thread", user_id=g.user.id))
+    q = request.args.get("q", "")
+    return render_template("messages/inbox.html", threads=MessageService(get_db()).inbox(g.user, q), q=q,
+                           to=request.args.get("to", ""))
+
+
+@bp.post("/messages/new")
+@login_required("staff")
+def message_new():
+    service = MessageService(get_db(), current_app.config)
+    to, body = request.form.get("to", ""), request.form.get("body", "")
+    try:
+        contact = service.find_contact(to)
+        service.send(g.user, contact["id"], body)
+    except PensionError as exc:
+        flash(exc.message, "error")
+        return render_template("messages/inbox.html", threads=service.inbox(g.user), q="", to=to, body=body), \
+            exc.status_code
+    flash(f"Message sent to {contact['full_name']}.", "success")
+    return redirect(url_for("pages.message_thread", user_id=contact["id"]))
+
+
+@bp.route("/messages/<int:user_id>", methods=["GET", "POST"])
+@login_required()
+def message_thread(user_id):
+    service = MessageService(get_db(), current_app.config)
+    body, status = "", 200
+    if request.method == "POST":
+        body = request.form.get("body", "")
+        try:
+            service.send(g.user, user_id, body)
+        except PensionError as exc:
+            if exc.status_code in (403, 404):
+                raise
+            flash(exc.message, "error")
+            status = exc.status_code
+        else:
+            return redirect(url_for("pages.message_thread", user_id=user_id) + "#latest")
+    items = service.thread(g.user, user_id)
+    contact = service.contact(user_id)
+    return render_template("messages/thread.html", items=items, contact=contact, body=body), status
 
 
 # ---------- import + pipeline ----------

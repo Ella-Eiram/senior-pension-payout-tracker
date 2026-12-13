@@ -1,7 +1,9 @@
-[2026-12-08 01:43:21,456] WARNING in seed: Pipeline: 96 beneficiaries stored, 6 rows rejected
-[2026-12-08 01:43:25,824] WARNING in seed: Users: 20 staff, 32 officials, 96 beneficiaries
-[2026-12-08 01:43:25,829] WARNING in seed: Schedules: 3 quarters x barangays (holidays from fallback)
-[2026-12-08 01:43:25,944] WARNING in seed: Claims: 112
+test_amount_comes_from_schedule_not_caller (ai_slop.test_compare.EngineeredClaimTests.test_amount_comes_from_schedule_not_caller) ... [2026-12-13 22:23:02,139] WARNING in app: Empty database: loading sample data
+[2026-12-13 22:23:02,171] WARNING in seed: Pipeline: 96 beneficiaries stored, 6 rows rejected
+[2026-12-13 22:23:06,038] WARNING in seed: Users: 20 staff, 32 officials, 96 beneficiaries
+[2026-12-13 22:23:06,047] WARNING in seed: Schedules: 9 quarters x barangays (holidays from fallback)
+[2026-12-13 22:23:06,404] WARNING in seed: Claims: 632
+[2026-12-13 22:23:06,410] WARNING in seed: Messages: 11
 ok
 test_blocks_duplicate_claim_with_clear_error (ai_slop.test_compare.EngineeredClaimTests.test_blocks_duplicate_claim_with_clear_error) ... ok
 test_records_a_valid_claim (ai_slop.test_compare.EngineeredClaimTests.test_records_a_valid_claim) ... ok
@@ -129,6 +131,6 @@ Traceback (most recent call last):
 AssertionError: PensionError not raised
 
 ----------------------------------------------------------------------
-Ran 14 tests in 4.786s
+Ran 14 tests in 4.611s
 
 FAILED (failures=3, errors=3)

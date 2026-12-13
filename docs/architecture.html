@@ -83,9 +83,9 @@ footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
   <div class="layer">
     <div class="layer-head"><h3>Users</h3><span>three roles, role checks in every route</span></div>
     <div class="boxes">
-      <div class="box"><strong>MSWDO staff</strong><small>Import masterlists, plan payouts, release claims, reports, user accounts</small><span class="pill live">Live</span></div>
-      <div class="box"><strong>Barangay official</strong><small>Own barangay only: seniors, unclaimed list, release claims</small><span class="pill live">Live</span></div>
-      <div class="box"><strong>Senior citizen</strong><small>Own record, next payout date and venue, claim history</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>MSWDO staff</strong><small>Import masterlists, plan payouts, release claims, reports, analytics, messages, user accounts</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Barangay official</strong><small>Own barangay only: seniors, unclaimed list, release claims, analytics; messages the MSWDO office</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Senior citizen</strong><small>Own record, next payout date and venue, claim history; messages the MSWDO office</small><span class="pill live">Live</span></div>
     </div>
   </div>
   <div class="connector"><span>HTTPS · browser</span></div>
@@ -102,7 +102,9 @@ footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
     <div class="boxes">
       <div class="box"><strong>Dashboards</strong><small>Role-specific; claim-rate chart from <code>/api/reports/summary</code></small><span class="pill live">Live</span></div>
       <div class="box"><strong>Release desk</strong><small>Schedule page: record claim (POST <code>/api/claims</code>), live unclaimed list</small><span class="pill live">Live</span></div>
-      <div class="box"><strong>Records and reports</strong><small>Beneficiaries, schedules, claims, payout report with CSV export</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Records and reports</strong><small>Beneficiaries, schedules, claims, payout report; Excel downloads with real date cells and fitted columns, plus CSV</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Analytics</strong><small>Released per year and per month (cash / e-wallet / bank), per barangay; <code>/api/analytics</code></small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Messages</strong><small>One conversation per senior or official with the MSWDO office; unread count in the menu</small><span class="pill live">Live</span></div>
       <div class="box"><strong>Import and Pipeline pages</strong><small>CSV upload, Mermaid diagram, last run per stage, rejected rows</small><span class="pill live">Live</span></div>
     </div>
   </div>
@@ -112,7 +114,7 @@ footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
     <div class="boxes">
       <div class="box"><strong>Page routes</strong><small><code>routes/pages.py</code>, login and CSRF in <code>routes/helpers.py</code></small><span class="pill live">Live</span></div>
       <div class="box"><strong>REST API</strong><small><code>routes/api.py</code> under <code>/api</code>, JSON, one error format</small><span class="pill live">Live</span></div>
-      <div class="box"><strong>Services</strong><small>ClaimService, schedules, beneficiaries, reports, users, eligibility rules</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>Services</strong><small>ClaimService, MessageService, schedules, beneficiaries, reports, analytics, Excel exports, users, eligibility rules</small><span class="pill live">Live</span></div>
       <div class="box"><strong>Pipeline</strong><small>Acquire → Validate → Clean → Process → Store → Serve, logged per run</small><span class="pill live">Live</span></div>
       <div class="box"><strong>Domain models</strong><small>Person → Beneficiary; User → Staff/Official/BeneficiaryUser; PayoutSchedule; Claim</small><span class="pill live">Live</span></div>
     </div>
@@ -126,6 +128,7 @@ footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
       <div class="box"><strong>payout_schedules</strong><small>UNIQUE(barangay, period), original and moved date</small><span class="pill live">Live</span></div>
       <div class="box"><strong>claims</strong><small>UNIQUE(beneficiary, period) blocks duplicates in the database too</small><span class="pill live">Live</span></div>
       <div class="box"><strong>users</strong><small>hashed passwords, role, barangay or beneficiary link</small><span class="pill live">Live</span></div>
+      <div class="box"><strong>messages</strong><small>thread per senior/official, read flags for each side</small><span class="pill live">Live</span></div>
       <div class="box"><strong>pipeline_runs / stage_logs / rejects</strong><small>run log shown on the Pipeline page</small><span class="pill live">Live</span></div>
     </div>
   </div>
@@ -135,8 +138,8 @@ footer { margin-top:3rem; color:var(--ink-2); font-size:.85rem; }
     <div class="boxes">
       <div class="box"><strong>PSGC API (psgc.gitlab.io)</strong><small>Official barangay list for the residency check; cached 30 days, bundled fallback</small><span class="pill live">Live</span></div>
       <div class="box"><strong>Nager.Date</strong><small>PH public holidays; payout dates move off holidays; cached 7 days, fallback list</small><span class="pill live">Live</span></div>
-      <div class="box"><strong>Email notices (Brevo free tier)</strong><small>Payout reminders to officials</small><span class="pill plan">Planned</span></div>
-      <div class="box"><strong>Payments</strong><small>Not needed: the LGU releases cash; the system does not collect money</small><span class="pill inactive">Not applicable</span></div>
+      <div class="box"><strong>Email copy of messages (SMTP)</strong><small>Staff replies also e-mailed when <code>MAIL_SERVER</code> is set (e.g. Brevo free SMTP); a failed send never loses the message</small><span class="pill inactive">Inactive</span></div>
+      <div class="box"><strong>Payments</strong><small>Not needed: the LGU releases the money (cash, GCash/Maya or bank); the system only records it with a reference number</small><span class="pill inactive">Not applicable</span></div>
     </div>
   </div>
 
@@ -159,7 +162,7 @@ flowchart LR
   C -->|duplicate| X
   C --> D["4 Process<br/>eligibility rules"]
   D --> E[("5 Store<br/>SQLite")]
-  E --> F["6 Serve<br/>CSV outputs + REST API"]
+  E --> F["6 Serve<br/>CSV + Excel outputs, REST API"]
   F --> G["Dashboard, schedules, reports"]
 </pre>
   </div>
@@ -172,7 +175,7 @@ flowchart LR
         <tr><td>3 Clean</td><td>valid rows → clean records</td><td>Proper-case names, ISO dates, 09XXXXXXXXX phones, barangay code; drops duplicate OSCA IDs and same-person rows (sets); marks inserts vs updates.</td></tr>
         <tr><td>4 Process</td><td>records → records with status</td><td>Builds <code>Beneficiary</code> objects and applies the eligibility rules (age 60+, residency, no other pension, income limit).</td></tr>
         <tr><td>5 Store</td><td>records → database rows</td><td>Upserts barangays and beneficiaries in one transaction.</td></tr>
-        <tr><td>6 Serve</td><td>records → CSV files + API</td><td>Writes the cleaned masterlist and rejects CSV; data is served by <code>/api/beneficiaries</code> and the pages.</td></tr>
+        <tr><td>6 Serve</td><td>records → CSV files + API</td><td>Writes the cleaned masterlist and rejects as CSV and Excel; data is served by <code>/api/beneficiaries</code> and the pages.</td></tr>
       </tbody>
     </table>
   </div>
@@ -213,7 +216,7 @@ flowchart LR
   </div>
 
   <h2>What is not built yet</h2>
-  <p>Email or SMS reminders before payout day (planned: Brevo free tier). Photo or e-signature proof of receipt.
+  <p>SMS reminders before payout day. Turning on the e-mail copy needs an SMTP account (set <code>MAIL_*</code> in Render). Photo or e-signature proof of receipt.
     A permanent hosted database: on Render's free plan the SQLite file resets on redeploy, so the app reseeds itself.</p>
 
   <footer>Group 6 · Untalan, Caasi, Manaois · ELEC4-A, Pangasinan State University · SY 2026-2027. All people in the sample data are made up.</footer>

@@ -12,9 +12,10 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 {% set ep = request.endpoint or '' %}
-{% macro nav_link(endpoint, label, icon, match=None) -%}
+{% macro nav_link(endpoint, label, icon, match=None, count=0) -%}
 <li><a href="{{ url_for(endpoint) }}" {% if ep == endpoint or (match and ep.startswith(match)) %}aria-current="page"{% endif %}>
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icon|safe }}</svg>{{ label }}</a></li>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icon|safe }}</svg>{{ label }}
+  {%- if count %}<span class="count" aria-label="{{ count }} unread">{{ count }}</span>{% endif %}</a></li>
 {%- endmacro %}
 <div class="shell">
   <aside class="sidebar">
@@ -30,7 +31,9 @@
         {{ nav_link('pages.schedules', 'Payout schedules', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'pages.schedule') }}
         {{ nav_link('pages.claims', 'Claims', '<path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.5"/><path d="M7 7V5h10v2"/>', 'pages.claim') }}
         {{ nav_link('pages.reports', 'Reports', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>') }}
+        {{ nav_link('pages.analytics_page', 'Analytics', '<path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/><path d="M16 5h4v4"/>') }}
         {% endif %}
+        {% if current_user %}{{ nav_link('pages.messages', 'Messages', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', 'pages.message', unread_messages) }}{% endif %}
         {% if current_user.role == 'staff' %}
         <li class="nav-label">Data</li>
         {{ nav_link('pages.import_csv', 'Import masterlist', '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>') }}

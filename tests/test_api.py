@@ -97,7 +97,7 @@ class TestClaimApi(ApiTestCase):
         conn = open_db(self.app)
         row = conn.execute(
             "SELECT s.id AS schedule_id, bf.osca_id FROM payout_schedules s JOIN beneficiaries bf "
-            "ON bf.barangay_code = s.barangay_code WHERE s.status = 'open' AND bf.status = 'eligible' AND NOT EXISTS "
+            "ON bf.barangay_code = s.barangay_code WHERE s.status = 'open' AND bf.status = 'eligible' AND bf.payout_method = 'cash' AND NOT EXISTS "
             "(SELECT 1 FROM claims c WHERE c.beneficiary_id = bf.id AND c.period = s.period) LIMIT 1").fetchone()
         conn.close()
         return dict(row)

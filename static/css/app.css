@@ -195,3 +195,25 @@ main.login-page { max-width: none; width: 100%; min-height: 100vh; margin: 0; di
   body { background: #fff; color: #000; }
 }
 
+
+/* analytics */
+tbody tr.selected td { background: #fff6d6; }
+.nav .count { margin-left: auto; min-width: 1.6rem; padding: .05rem .45rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: .9rem; font-weight: 700; text-align: center; }
+
+/* messages */
+.thread-list { list-style: none; margin: 0; padding: 0; }
+.thread-list li + li { border-top: 1px solid var(--line); }
+.thread-list a { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: .85rem .5rem; color: var(--ink); text-decoration: none; }
+.thread-list a:hover { background: var(--surface-2); }
+.thread-list .who-line { font-weight: 650; }
+.thread-list .when { color: var(--ink-2); font-size: .95rem; text-align: right; }
+.thread-list .preview { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-list .unread .who-line::before { content: ""; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #c0392b; margin-right: .45rem; vertical-align: middle; }
+.conversation { display: flex; flex-direction: column; gap: .8rem; max-height: 60vh; overflow-y: auto; padding: .25rem; }
+.bubble { max-width: 75%; padding: .75rem 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); overflow-wrap: anywhere; }
+.bubble .text { margin: 0; white-space: pre-wrap; }
+.bubble.mine { align-self: flex-end; background: var(--brand-soft); border-color: #b9d8cb; }
+.bubble .meta { display: block; margin-top: .35rem; font-size: .9rem; color: var(--ink-2); white-space: normal; }
+.reply textarea { min-height: 130px; resize: vertical; }
+.grid-2 { align-items: start; }
+.grid > .card + .card { margin-top: 0; }

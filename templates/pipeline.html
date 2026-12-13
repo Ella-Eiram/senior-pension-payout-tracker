@@ -21,7 +21,7 @@ flowchart LR
   C -->|duplicate| X
   C --> D["4 Process<br/>eligibility rules"]
   D --> E[("5 Store<br/>SQLite")]
-  E --> F["6 Serve<br/>CSV outputs + REST API"]
+  E --> F["6 Serve<br/>CSV + Excel outputs, REST API"]
   F --> G["Dashboard, schedules, reports"]
 </pre>
   </div>
@@ -47,8 +47,10 @@ flowchart LR
   </div>
   {% if run.status == 'done' %}
   <p style="margin:1rem 0 0">Outputs:
-    <a href="{{ url_for('pages.processed_file', name='masterlist_run_%d.csv'|format(run.id)) }}">cleaned masterlist</a> ·
-    <a href="{{ url_for('pages.processed_file', name='rejects_run_%d.csv'|format(run.id)) }}">rejected rows</a></p>
+    cleaned masterlist (<a href="{{ url_for('pages.processed_file', name='masterlist_run_%d.xlsx'|format(run.id)) }}">Excel</a>,
+    <a href="{{ url_for('pages.processed_file', name='masterlist_run_%d.csv'|format(run.id)) }}">CSV</a>) ·
+    rejected rows (<a href="{{ url_for('pages.processed_file', name='rejects_run_%d.xlsx'|format(run.id)) }}">Excel</a>,
+    <a href="{{ url_for('pages.processed_file', name='rejects_run_%d.csv'|format(run.id)) }}">CSV</a>)</p>
   {% endif %}
 </section>
 

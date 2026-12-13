@@ -13,7 +13,7 @@ flowchart LR
   C -->|duplicate| X
   C --> D["4 Process<br/>eligibility rules"]
   D --> E[("5 Store<br/>SQLite")]
-  E --> F["6 Serve<br/>CSV outputs + REST API"]
+  E --> F["6 Serve<br/>CSV + Excel outputs, REST API"]
   F --> G["Dashboard, schedules, reports"]
 ```
 
@@ -24,7 +24,7 @@ flowchart LR
 | 3 | Clean | `pipeline/clean.py` | valid rows → clean records | Proper-case names, ISO dates, `09XXXXXXXXX` mobiles, barangay name → PSGC code, income as number. Sets drop duplicate OSCA IDs and same-person rows (name + birthdate); a person already registered under another OSCA ID is rejected; an existing OSCA ID becomes an update. |
 | 4 | Process | `pipeline/process.py` | clean records → records with status | Builds `Beneficiary` objects and applies `EligibilityChecker` (age 60+, residency, no other pension, income at or below the limit). Inactive records stay inactive. |
 | 5 | Store | `pipeline/store.py` | records → database rows | Upserts barangays and beneficiaries in one transaction (rollback on any error). |
-| 6 | Serve | `pipeline/serve.py` | records → files + API | Writes `data/processed/masterlist_run_N.csv` and `rejects_run_N.csv`. The records are served by `/api/beneficiaries`, `/api/pipeline/runs/latest` and the Pipeline page. |
+| 6 | Serve | `pipeline/serve.py` | records → files + API | Writes `data/processed/masterlist_run_N.csv` / `.xlsx` and `rejects_run_N.csv` / `.xlsx`. The records are served by `/api/beneficiaries`, `/api/pipeline/runs/latest` and the Pipeline page. |
 
 Run it:
 

@@ -112,3 +112,17 @@ CREATE TABLE IF NOT EXISTS pipeline_rejects (
     osca_id     TEXT NOT NULL DEFAULT '',
     reason      TEXT NOT NULL
 );
+
+-- In-app messages. Each senior or barangay official has one conversation
+-- (thread) with the MSWDO office; any staff member can read and reply.
+CREATE TABLE IF NOT EXISTS messages (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sender_id       INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    body            TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 2000),
+    created_at      TEXT NOT NULL,
+    read_by_staff   INTEGER NOT NULL DEFAULT 0,
+    read_by_user    INTEGER NOT NULL DEFAULT 0,
+    emailed         INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages(thread_user_id, created_at);

@@ -4,6 +4,8 @@ files for download. The same data is served by the REST API
 import csv
 from pathlib import Path
 
+from services.exports import MASTERLIST_COLUMNS, REJECT_COLUMNS, build_xlsx
+
 from pipeline.base import PipelineStage
 
 OUTPUT_FIELDS = ("osca_id", "last_name", "first_name", "middle_name", "sex", "birthdate",
@@ -32,8 +34,13 @@ class ServeStage(PipelineStage):
             writer.writerow(("row", "osca_id", "stage", "reason"))
             for r in ctx.rejects:
                 writer.writerow((r.row_number, r.osca_id, r.stage, r.reason))
-        ctx.info["outputs"] = [clean_path.name, reject_path.name]
+        # Excel copies: dates and money keep their format and columns are wide enough to read
+        clean_xlsx = self.output_dir / f"masterlist_run_{tag}.xlsx"
+        clean_xlsx.write_bytes(build_xlsx("Cleaned masterlist", MASTERLIST_COLUMNS, records))
+        reject_xlsx = self.output_dir / f"rejects_run_{tag}.xlsx"
+        reject_xlsx.write_bytes(build_xlsx("Rejected rows", REJECT_COLUMNS, [vars(r) for r in ctx.rejects]))
+        ctx.info["outputs"] = [clean_path.name, reject_path.name, clean_xlsx.name, reject_xlsx.name]
         return records
 
     def summary(self, ctx, records_out):
-        return "Wrote " + " and ".join(ctx.info.get("outputs", []))
+        return "Wrote " + ", ".join(ctx.info.get("outputs", []))

@@ -16,9 +16,13 @@ from routes.helpers import api_auth, csrf_token, int_arg, json_body, ok
 from services import beneficiaries as bsvc
 from services import schedules as ssvc
 from services import users as usvc
+from services import analytics
 from services.claims import ClaimService
+from services.messages import MessageService
 from services.holidays import HolidayService
 from services.psgc import PSGCService
+from services.exports import (BENEFICIARY_COLUMNS, CLAIM_COLUMNS, REPORT_COLUMNS, XLSX_MIME,
+                              build_xlsx, method_label, with_status_labels)
 from services.reports import payout_summary, summary_to_csv
 
 bp = Blueprint("api", __name__)
@@ -269,6 +273,100 @@ def report_csv():
     summary = payout_summary(get_db(), _report_period())
     return Response(summary_to_csv(summary), mimetype="text/csv", headers={
         "Content-Disposition": f"attachment; filename=payout_summary_{summary['period']}.csv"})
+
+
+# ---------- messages ----------
+@bp.get("/messages")
+@api_auth()
+def list_messages():
+    service = MessageService(get_db())
+    return ok({"unread": service.unread_count(g.user), "threads": service.inbox(g.user, request.args.get("q", ""))})
+
+
+@bp.get("/messages/<int:user_id>")
+@api_auth()
+def get_thread(user_id):
+    service = MessageService(get_db())
+    items = service.thread(g.user, user_id)
+    return ok({"contact": {k: v for k, v in service.contact(user_id).items() if k != "email"},
+               "count": len(items), "items": items})
+
+
+@bp.post("/messages")
+@api_auth()
+def send_message():
+    """Staff: {"to": user id, OSCA ID or username, "body": ...}. Others: {"body": ...}."""
+    data = json_body()
+    service = MessageService(get_db(), current_app.config)
+    if g.user.can_message_anyone():
+        to = data.get("to")
+        if isinstance(to, int) and not isinstance(to, bool):
+            thread_user_id = service.contact(to)["id"]
+        else:
+            thread_user_id = service.find_contact(str(to or ""))["id"]
+    else:
+        thread_user_id = g.user.id
+    return ok(service.send(g.user, thread_user_id, data.get("body")), 201)
+
+
+@bp.get("/analytics")
+@api_auth("staff", "official")
+def analytics_report():
+    conn = get_db()
+    scope = g.user.scope_barangay()
+    years = analytics.available_years(conn, scope)
+    year, month = analytics.parse_year_month(request.args, years)
+    report = analytics.year_report(conn, year, month, scope)
+    report.update(years=years, by_year=analytics.yearly(conn, scope))
+    return ok(report)
+
+
+def xlsx_response(data: bytes, filename: str) -> Response:
+    return Response(data, mimetype=XLSX_MIME,
+                    headers={"Content-Disposition": f"attachment; filename={filename}"})
+
+
+@bp.get("/reports/summary.xlsx")
+@api_auth("staff", "official")
+def report_xlsx():
+    summary = payout_summary(get_db(), _report_period())
+    rows = summary["rows"]
+    scope = g.user.scope_barangay()
+    if scope:
+        rows = [r for r in rows if r["barangay_code"] == scope]
+    t = summary["totals"]
+    totals = None if scope else {"barangay": "TOTAL", "eligible": t["eligible"], "claimed": t["claimed"],
+                                 "unclaimed": t["unclaimed"], "released": t["released"],
+                                 "unreleased_amount": t["unreleased_amount"], "claim_rate": t["claim_rate"]}
+    return xlsx_response(build_xlsx(f"Payouts {summary['period']}", REPORT_COLUMNS, with_status_labels(rows), totals),
+                         f"payout_summary_{summary['period']}.xlsx")
+
+
+@bp.get("/claims.xlsx")
+@api_auth("staff", "official")
+def claims_xlsx():
+    period = request.args.get("period") or ssvc.current_period(get_db())
+    items = ClaimService(get_db()).list_claims(period=period, barangay=scoped_barangay(request.args.get("barangay")),
+                                                limit=1000)
+    rows = [dict(c, method_label=method_label(c)) for c in items]
+    return xlsx_response(build_xlsx(f"Claims {period}", CLAIM_COLUMNS, rows), f"claims_{period}.xlsx")
+
+
+@bp.get("/beneficiaries.xlsx")
+@api_auth("staff", "official")
+def beneficiaries_xlsx():
+    conn = get_db()
+    filters = {"q": request.args.get("q", ""), "status": request.args.get("status") or None,
+               "barangay": scoped_barangay(request.args.get("barangay"))}
+    items, page = [], 1
+    while True:                         # fetch every page so the file has all seniors
+        batch, total = bsvc.list_beneficiaries(conn, per_page=200, page=page, **filters)
+        items += batch
+        if not batch or len(items) >= total:
+            break
+        page += 1
+    return xlsx_response(build_xlsx("Beneficiaries", BENEFICIARY_COLUMNS, with_status_labels(items)),
+                         "beneficiaries.xlsx")
 
 
 # ---------- external API passthrough (cached) ----------

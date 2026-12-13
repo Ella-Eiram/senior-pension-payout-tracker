@@ -14,14 +14,14 @@ from werkzeug.security import generate_password_hash
 
 from config import BASE_DIR, pension_per_period
 from db import connect, init_schema, is_empty
-from models.user import StaffUser
+from models.user import StaffUser, User
 from pipeline.run import config_dict, run_pipeline
 from services.claims import ClaimService
 from services.holidays import HolidayService
 from services.schedules import generate_schedules
 
 MASTERLIST = BASE_DIR / "data" / "raw" / "beneficiaries_masterlist.csv"
-TABLES = ("pipeline_rejects", "pipeline_stage_logs", "pipeline_runs", "claims", "payout_schedules",
+TABLES = ("messages", "pipeline_rejects", "pipeline_stage_logs", "pipeline_runs", "claims", "payout_schedules",
           "users", "beneficiaries", "barangays")
 STAFF_NAMES = (
     "Maria Liza Ferrer", "Jonathan Abalos", "Rowena Bautista", "Elmer Castillo", "Gina Datuin",
@@ -33,6 +33,12 @@ OFFICIAL_LAST = ("Aquino", "Bravo", "Cayabyab", "Dumlao", "Estrada", "Frias", "G
 DEMO_PASSWORDS = {"staff": "Staff@2026", "official": "Brgy@2026", "beneficiary": "Senior@2026"}
 PERIODS = (
     # period, first payout day, status, share of eligible seniors who claimed
+    ("2025-Q1", date(2025, 3, 3), "closed", 0.90),
+    ("2025-Q2", date(2025, 6, 2), "closed", 0.88),
+    ("2025-Q3", date(2025, 9, 1), "closed", 0.91),
+    ("2025-Q4", date(2025, 12, 1), "closed", 0.93),
+    ("2026-Q1", date(2026, 3, 2), "closed", 0.89),
+    ("2026-Q2", date(2026, 6, 1), "closed", 0.90),
     ("2026-Q3", date(2026, 9, 7), "closed", 0.92),
     ("2026-Q4", date(2026, 12, 1), "open", 0.55),
     ("2027-Q1", date(2027, 3, 1), "scheduled", 0.0),
@@ -79,6 +85,53 @@ def _insert_users(conn, config, rows: list[tuple]) -> None:
     conn.commit()
 
 
+SAMPLE_MESSAGES = (
+    # (senior's OSCA ID or official's username, [(from_office, day, hh:mm, text)], read by staff)
+    ("lng-00001", [(False, 2, "09:12", "Good morning po. Natanggap ko na po ang pension sa GCash. Salamat po."),
+                   (True, 2, "10:40", "Good morning po, Lola. Salamat sa pag-confirm. Ingat po kayo.")], True),
+    ("lng-00004", [(False, 8, "14:05", "Hindi po ako makakapunta sa payout day dahil may check-up ako. "
+                                       "Pwede po bang ang anak ko ang kumuha?"),
+                   (True, 8, "15:30", "Pwede po. Dalhin lang ng anak ninyo ang authorization letter, "
+                                      "ang OSCA ID ninyo at isang valid ID niya."),
+                   (False, 9, "08:20", "Salamat po. Sige po.")], True),
+    ("lng-00012", [(False, 11, "16:47", "Lumipat na po ako ng bahay sa kabilang barangay. "
+                                        "Saan na po ako kukuha ng pension?")], False),
+    ("lng-00020", [(True, 5, "11:00", "Magandang araw po. Paalala lang na malapit na ang payout sa "
+                                      "inyong barangay. Makikita po ang petsa sa inyong dashboard.")], True),
+    ("lng-00033", [(False, 12, "07:55", "Bago na po ang cellphone number ko. Paano po ito "
+                                        "mapapalitan sa record ko?")], False),
+    ("brgy.libsong-east", [(False, 10, "13:10", "Kulang po ng isang upuan at mesa ang payout area namin. "
+                                                "Pwede po bang magpadala ng dagdag na staff sa 15?"),
+                           (True, 10, "15:02", "Sige po, dalawang staff ang ipapadala namin.")], True),
+    ("brgy.poblacion", [(False, 12, "18:30", "Tatlong senior po ang hindi pa nakakakuha dahil "
+                                             "naospital. Pwede po bang i-home visit?")], False),
+)
+
+
+def seed_messages(conn, config) -> int:
+    """Sample conversations so the Messages page has something to show."""
+    from services.messages import MessageService
+    service = MessageService(conn, {})       # no e-mail copies while seeding
+    office = StaffUser(id=1, username="staff01", full_name=STAFF_NAMES[0])
+    count = 0
+    for key, items, read in SAMPLE_MESSAGES:
+        row = conn.execute("SELECT * FROM users WHERE username = ?", (key,)).fetchone()
+        if row is None:
+            continue
+        person = User.from_row(row)
+        for from_office, day, hhmm, text in items:
+            when = datetime(2026, 12, day, int(hhmm[:2]), int(hhmm[3:]))
+            if when > datetime.now():
+                continue
+            service.send(office if from_office else person, person.id, text, now=when)
+            count += 1
+        conn.execute("UPDATE messages SET read_by_user = 1 WHERE thread_user_id = ?", (person.id,))
+        if read:
+            conn.execute("UPDATE messages SET read_by_staff = 1 WHERE thread_user_id = ?", (person.id,))
+    conn.commit()
+    return count
+
+
 def seed(conn, config, *, log=print) -> dict:
     init_schema(conn)
     rng = random.Random(42)
@@ -100,7 +153,7 @@ def seed(conn, config, *, log=print) -> dict:
     log(f"Users: {len(staff)} staff, {len(officials)} officials, {len(seniors)} beneficiaries")
 
     holidays, sources = HolidayService(config["CACHE_DIR"], config["EXTERNAL_API_TIMEOUT"],
-                                       config["USE_LIVE_APIS"]).holiday_map(2026, 2027)
+                                       config["USE_LIVE_APIS"]).holiday_map(2025, 2026, 2027)
     amount = pension_per_period(config)
     for period, start, status, _share in PERIODS:
         generate_schedules(conn, period=period, start_date=start, venue="Barangay Hall, {barangay}",
@@ -141,6 +194,7 @@ def seed(conn, config, *, log=print) -> dict:
             conn.execute("UPDATE payout_schedules SET status = 'closed' WHERE period = ?", (period,))
             conn.commit()
     log(f"Claims: {claims}")
+    log(f"Messages: {seed_messages(conn, config)}")
     return {"claims": claims, "users": len(staff) + len(officials) + len(seniors)}
 
 

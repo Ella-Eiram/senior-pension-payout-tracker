@@ -39,6 +39,11 @@ class User:
         """Barangay the user's lists are limited to (None means all)."""
         return None
 
+    def can_message_anyone(self) -> bool:
+        """Staff can open a conversation with any senior or official;
+        everyone else can only write to the MSWDO office."""
+        return False
+
     def to_dict(self) -> dict:
         return {
             "id": self.id, "username": self.username, "full_name": self.full_name,
@@ -70,6 +75,9 @@ class StaffUser(User):
         return True
 
     def can_record_claim_for(self, schedule) -> bool:
+        return True
+
+    def can_message_anyone(self) -> bool:
         return True
 
 

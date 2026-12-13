@@ -7,12 +7,13 @@
     <h1>Beneficiaries</h1>
     <p>{{ total }} senior citizen{{ '' if total == 1 else 's' }} found</p>
   </div>
-  {% if current_user.can_manage_records() %}
   <div class="actions">
+    <a class="btn" href="{{ url_for('api.beneficiaries_xlsx', q=q, status=status, barangay=barangay) }}">Download Excel</a>
+    {% if current_user.can_manage_records() %}
     <a class="btn" href="{{ url_for('pages.import_csv') }}">Import CSV</a>
     <a class="btn btn-primary" href="{{ url_for('pages.beneficiary_new') }}">Add beneficiary</a>
+    {% endif %}
   </div>
-  {% endif %}
 </div>
 
 <form class="filters" method="get" role="search">

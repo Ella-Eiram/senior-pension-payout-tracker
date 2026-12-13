@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% set office_view = current_user.can_message_anyone() %}
+{% block title %}{{ contact.full_name if office_view else 'Messages' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    {% if office_view %}
+    <h1>{{ contact.full_name }}</h1>
+    <p>{{ 'Senior citizen' if contact.role == 'beneficiary' else 'Barangay official' }}
+      {%- if contact.osca_id %} · OSCA ID <span class="mono">{{ contact.osca_id }}</span>{% endif %}
+      {%- if contact.barangay_name %} · {{ contact.barangay_name }}{% endif %}</p>
+    {% else %}
+    <h1>Messages</h1>
+    <p>Your conversation with the MSWDO office, {{ municipality }}</p>
+    {% endif %}
+  </div>
+  {% if office_view %}
+  <div class="actions"><a class="btn" href="{{ url_for('pages.messages') }}">All messages</a></div>
+  {% endif %}
+</div>
+
+<section class="card">
+  <div class="conversation" id="conversation">
+    {% for m in items %}
+    {% set mine = (m.from_office and office_view) or (not m.from_office and not office_view) %}
+    <div class="bubble {% if mine %}mine{% endif %}" {% if loop.last %}id="latest"{% endif %}>
+      <p class="text">{{ m.body }}</p>
+      <span class="meta">{% if m.from_office %}{{ m.sender_name or 'MSWDO staff' }}, MSWDO{% else %}{{ m.sender_name }}{% endif %} · {{ m.created_at|nice_time }}{% if m.emailed %} · sent by e-mail too{% endif %}</span>
+    </div>
+    {% else %}
+    <p class="muted">No messages yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card reply">
+  <form method="post" class="stack">
+    {{ csrf() }}
+    <div class="field"><label for="body">{{ 'Reply' if items else 'Message' }}{% if not office_view %} to the MSWDO office{% endif %}</label>
+      <textarea id="body" name="body" required maxlength="2000">{{ body }}</textarea></div>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const box = document.getElementById("conversation");
+  if (box) box.scrollTop = box.scrollHeight;
+</script>
+{% endblock %}

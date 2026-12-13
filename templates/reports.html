@@ -8,8 +8,9 @@
     <p>{{ period or 'No period yet' }}</p>
   </div>
   <div class="actions">
-    {% if current_user.role == 'staff' and summary %}
-    <a class="btn" href="{{ url_for('api.report_csv', period=period) }}">Download CSV</a>
+    {% if summary %}
+    <a class="btn" href="{{ url_for('api.report_xlsx', period=period) }}">Download Excel</a>
+    {% if current_user.role == 'staff' %}<a class="btn" href="{{ url_for('api.report_csv', period=period) }}">CSV</a>{% endif %}
     {% endif %}
     <button class="btn" type="button" onclick="window.print()">Print</button>
   </div>

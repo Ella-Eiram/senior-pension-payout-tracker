@@ -1,7 +1,9 @@
-[2026-12-08 01:43:13,918] WARNING in seed: Pipeline: 96 beneficiaries stored, 6 rows rejected
-[2026-12-08 01:43:18,368] WARNING in seed: Users: 20 staff, 32 officials, 96 beneficiaries
-[2026-12-08 01:43:18,376] WARNING in seed: Schedules: 3 quarters x barangays (holidays from fallback)
-[2026-12-08 01:43:18,511] WARNING in seed: Claims: 112
+test_health_is_public (test_api.TestAuth.test_health_is_public) ... [2026-12-13 22:22:34,062] WARNING in app: Empty database: loading sample data
+[2026-12-13 22:22:34,089] WARNING in seed: Pipeline: 96 beneficiaries stored, 6 rows rejected
+[2026-12-13 22:22:38,004] WARNING in seed: Users: 20 staff, 32 officials, 96 beneficiaries
+[2026-12-13 22:22:38,014] WARNING in seed: Schedules: 9 quarters x barangays (holidays from fallback)
+[2026-12-13 22:22:38,425] WARNING in seed: Claims: 632
+[2026-12-13 22:22:38,432] WARNING in seed: Messages: 11
 ok
 test_login_ok_and_me (test_api.TestAuth.test_login_ok_and_me) ... ok
 test_not_logged_in_401_and_not_json_400 (test_api.TestAuth.test_not_logged_in_401_and_not_json_400) ... ok
@@ -53,6 +55,41 @@ test_http_error_and_empty_list_raise (test_external_apis.TestPSGC.test_http_erro
 test_live_call_keeps_needed_fields_and_caches (test_external_apis.TestPSGC.test_live_call_keeps_needed_fields_and_caches) ... ok
 test_no_fallback_for_other_town (test_external_apis.TestPSGC.test_no_fallback_for_other_town) ... ok
 test_timeout_falls_back_to_bundled_list (test_external_apis.TestPSGC.test_timeout_falls_back_to_bundled_list) ... ok
+test_api_and_page (test_features.TestAnalytics.test_api_and_page) ... ok
+test_bad_month_and_year (test_features.TestAnalytics.test_bad_month_and_year) ... ok
+test_barangay_scope (test_features.TestAnalytics.test_barangay_scope) ... ok
+test_months_add_up_to_year (test_features.TestAnalytics.test_months_add_up_to_year) ... ok
+test_one_month_only (test_features.TestAnalytics.test_one_month_only) ... ok
+test_senior_cannot_open (test_features.TestAnalytics.test_senior_cannot_open) ... ok
+test_year_with_no_payouts_is_all_zero (test_features.TestAnalytics.test_year_with_no_payouts_is_all_zero) ... ok
+test_yearly_has_change_from_last_year (test_features.TestAnalytics.test_yearly_has_change_from_last_year) ... ok
+test_bad_date_text_raises (test_features.TestExcelBuilder.test_bad_date_text_raises) ... ok
+test_blank_values_and_no_rows (test_features.TestExcelBuilder.test_blank_values_and_no_rows) ... ok
+test_dates_are_real_dates_and_columns_wide_enough (test_features.TestExcelBuilder.test_dates_are_real_dates_and_columns_wide_enough) ... ok
+test_totals_row_is_bold (test_features.TestExcelBuilder.test_totals_row_is_bold) ... ok
+test_very_long_text_is_capped (test_features.TestExcelBuilder.test_very_long_text_is_capped) ... ok
+test_beneficiaries_file_has_everyone (test_features.TestExcelEndpoints.test_beneficiaries_file_has_everyone) ... ok
+test_csv_starts_with_bom_for_excel (test_features.TestExcelEndpoints.test_csv_starts_with_bom_for_excel) ... ok
+test_official_gets_own_barangay_only (test_features.TestExcelEndpoints.test_official_gets_own_barangay_only) ... ok
+test_senior_and_anonymous_blocked (test_features.TestExcelEndpoints.test_senior_and_anonymous_blocked) ... ok
+test_staff_downloads (test_features.TestExcelEndpoints.test_staff_downloads) ... ok
+test_form_post_keeps_text_on_error (test_features.TestMessageApiAndPages.test_form_post_keeps_text_on_error) ... ok
+test_pages_and_unread_badge (test_features.TestMessageApiAndPages.test_pages_and_unread_badge) ... ok
+test_post_without_csrf_is_refused (test_features.TestMessageApiAndPages.test_post_without_csrf_is_refused) ... ok
+test_senior_cannot_open_other_thread (test_features.TestMessageApiAndPages.test_senior_cannot_open_other_thread) ... ok
+test_senior_sends_via_api_and_staff_sees_it (test_features.TestMessageApiAndPages.test_senior_sends_via_api_and_staff_sees_it) ... ok
+test_staff_starts_conversation_by_osca_id (test_features.TestMessageApiAndPages.test_staff_starts_conversation_by_osca_id) ... ok
+test_body_length_boundaries (test_features.TestMessageService.test_body_length_boundaries) ... ok
+test_email_copy_only_when_configured (test_features.TestMessageService.test_email_copy_only_when_configured) ... ok
+test_email_failure_does_not_lose_message (test_features.TestMessageService.test_email_failure_does_not_lose_message) ... WARNING:services.mailer:E-mail copy to a@example not sent: down
+WARNING:services.mailer:E-mail copy to brgy.poblacion@lingayen.example not sent: down
+ok
+test_find_contact_by_osca_id_or_username (test_features.TestMessageService.test_find_contact_by_osca_id_or_username) ... ok
+test_inbox_only_own_thread_for_senior (test_features.TestMessageService.test_inbox_only_own_thread_for_senior) ... ok
+test_permission_is_polymorphic (test_features.TestMessageService.test_permission_is_polymorphic) ... ok
+test_senior_cannot_read_or_write_someone_else (test_features.TestMessageService.test_senior_cannot_read_or_write_someone_else) ... ok
+test_senior_writes_staff_reads_and_replies (test_features.TestMessageService.test_senior_writes_staff_reads_and_replies) ... ok
+test_staff_cannot_message_staff_or_missing_user (test_features.TestMessageService.test_staff_cannot_message_staff_or_missing_user) ... ok
 test_describe_is_overridden (test_models.TestBeneficiary.test_describe_is_overridden) ... ok
 test_income_boundary_zero_and_rounding (test_models.TestBeneficiary.test_income_boundary_zero_and_rounding) ... ok
 test_inherits_person (test_models.TestBeneficiary.test_inherits_person) ... ok
@@ -115,7 +152,15 @@ test_representative_needs_a_name (test_services.TestClaims.test_representative_n
 test_unknown_osca (test_services.TestClaims.test_unknown_osca) ... ok
 test_void_puts_senior_back_on_unclaimed_list (test_services.TestClaims.test_void_puts_senior_back_on_unclaimed_list) ... ok
 test_wrong_barangay_refused (test_services.TestClaims.test_wrong_barangay_refused) ... ok
-test_mean_and_std (test_services.TestReports.test_mean_and_std) ... ok
+test_bad_payout_details_refused (test_services.TestPayoutMethods.test_bad_payout_details_refused) ... ok
+test_bank_preference_saved_and_masked (test_services.TestPayoutMethods.test_bank_preference_saved_and_masked) ... ok
+test_cash_ignores_reference (test_services.TestPayoutMethods.test_cash_ignores_reference) ... ok
+test_ewallet_needs_reference_number (test_services.TestPayoutMethods.test_ewallet_needs_reference_number) ... ok
+test_old_database_is_upgraded (test_services.TestPayoutMethods.test_old_database_is_upgraded) ... ok
+test_mean_and_std (test_services.TestReports.test_mean_and_std) ... /usr/local/lib/python3.13/site-packages/werkzeug/routing/rules.py:836: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7ff14df40f40>
+  code = compile(module, "<werkzeug routing>", "exec")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
 test_summary_adds_up (test_services.TestReports.test_summary_adds_up) ... ok
 test_generate_moves_weekend_and_holiday (test_services.TestSchedules.test_generate_moves_weekend_and_holiday) ... ok
 test_generate_twice_is_refused (test_services.TestSchedules.test_generate_twice_is_refused) ... ok
@@ -126,6 +171,6 @@ test_validation (test_services.TestUsers.test_validation) ... ok
 test_wrong_password_and_self_delete (test_services.TestUsers.test_wrong_password_and_self_delete) ... ok
 
 ----------------------------------------------------------------------
-Ran 122 tests in 7.292s
+Ran 160 tests in 8.498s
 
 OK

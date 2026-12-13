@@ -9,6 +9,7 @@
   </div>
   {% if current_user.can_manage_records() %}
   <div class="actions">
+    {% if account_id %}<a class="btn" href="{{ url_for('pages.message_thread', user_id=account_id) }}">Message</a>{% endif %}
     <a class="btn" href="{{ url_for('pages.beneficiary_edit', beneficiary_id=b.id) }}">Edit</a>
     <form method="post" action="{{ url_for('pages.beneficiary_delete', beneficiary_id=b.id) }}"
           data-confirm="Delete {{ b.full_name }}? This cannot be undone.">

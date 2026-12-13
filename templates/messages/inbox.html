@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Messages</h1>
+    <p>{{ unread_messages }} unread · {{ threads|length }} conversation{{ '' if threads|length == 1 else 's' }}</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Conversations</h2>
+    <form class="filters" method="get" style="margin-bottom:.5rem">
+      <div class="field"><label for="q">Search</label>
+        <input id="q" name="q" value="{{ q }}" placeholder="Name, username or barangay"></div>
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <ul class="thread-list">
+      {% for t in threads %}
+      <li><a href="{{ url_for('pages.message_thread', user_id=t.thread_user_id) }}" {% if t.unread %}class="unread"{% endif %}>
+        <span class="who-line">{{ t.full_name }}{% if t.unread %} ({{ t.unread }} new){% endif %}</span>
+        <span class="when">{{ t.last_at|nice_time }}</span>
+        <span class="preview">{{ 'Senior' if t.role == 'beneficiary' else 'Barangay official' }}{% if t.barangay_name %}, {{ t.barangay_name }}{% endif %} — {{ t.last_body }}</span>
+      </a></li>
+      {% else %}
+      <li class="empty">No messages{{ ' found' if q }}.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>New message</h2>
+    <form method="post" action="{{ url_for('pages.message_new') }}" class="stack reply">
+      {{ csrf() }}
+      <div class="field"><label for="to">To (OSCA ID or username)</label>
+        <input id="to" name="to" value="{{ to }}" required autocomplete="off" autocapitalize="none" placeholder="LNG-00001 or brgy.libsong-east"></div>
+      <div class="field"><label for="body">Message</label>
+        <textarea id="body" name="body" required maxlength="2000">{{ body }}</textarea></div>
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

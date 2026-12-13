@@ -36,6 +36,13 @@ class Config:
     AUTO_SEED = _bool("AUTO_SEED", "1")
     USE_LIVE_APIS = _bool("USE_LIVE_APIS", "1")
 
+    # Optional e-mail copy of staff replies (off unless MAIL_SERVER is set).
+    MAIL_SERVER = os.getenv("MAIL_SERVER", "")
+    MAIL_PORT = int(os.getenv("MAIL_PORT") or "587")
+    MAIL_USERNAME = os.getenv("MAIL_USERNAME", "")
+    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD", "")
+    MAIL_FROM = os.getenv("MAIL_FROM", "")
+
     PASSWORD_METHOD = "pbkdf2:sha256:200000"
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024   # 2 MB upload limit for CSV imports
     SESSION_COOKIE_HTTPONLY = True

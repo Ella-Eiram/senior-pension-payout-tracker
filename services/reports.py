@@ -73,6 +73,7 @@ def payout_summary(conn, period: str, today: date | None = None) -> dict:
 
 def summary_to_csv(summary: dict) -> str:
     buffer = io.StringIO()
+    buffer.write("\ufeff")          # lets Excel read the file as UTF-8
     writer = csv.writer(buffer)
     writer.writerow([f"Payout summary {summary['period']}"])
     writer.writerow(REPORT_COLUMNS)
